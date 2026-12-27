@@ -38,8 +38,7 @@ const t = useTranslations(Astro.currentLocale);
 
 <style>
 	.stories {
-		background: var(--color-ink);
-		color: #fff;
+		background: var(--color-champagne-deep);
 	}
 
 	figure,
@@ -53,8 +52,7 @@ const t = useTranslations(Astro.currentLocale);
 
 	figcaption {
 		margin-top: 18px;
-		color: var(--color-sky);
-		font-weight: 600;
+		color: var(--color-muted);
 	}
 
 	.story-large {
@@ -63,9 +61,7 @@ const t = useTranslations(Astro.currentLocale);
 
 	.story-large blockquote {
 		max-width: 34em;
-		font-size: clamp(25px, 3.1vw, 50px);
-		font-weight: 500;
-		line-height: 1.2;
+		font: clamp(27px, 3.3vw, 60px) / 1.22 var(--font-display);
 		letter-spacing: -0.02em;
 		text-wrap: pretty;
 	}

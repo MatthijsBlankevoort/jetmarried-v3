@@ -4,9 +4,11 @@ import { locales, localeLabel, localeTag, localePath, stripLocale, toLocale, use
 interface Props {
 	nav: { label: string; href: string }[];
 	logoUrl: string;
+	/** Lies over the opening photo: starts in white, src/scripts/veil.ts switches the colours. */
+	overlay?: boolean;
 }
 
-const { nav, logoUrl } = Astro.props;
+const { nav, logoUrl, overlay = false } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
@@ -17,153 +19,222 @@ const path = stripLocale(Astro.url.pathname);
 const links = nav.map(({ label, href }) => ({ label, href: href.startsWith('#') ? home + href : href }));
 ---
 
-<header class="site-header">
-	<a href={home} class="logo"><img src={logoUrl} alt="Jet married" width="336" height="130" /></a>
+<header class:list={['site-header', { 'is-overlay is-light': overlay }]} data-header>
+	<a href={home} class="logo">
+		<img src={logoUrl} alt="Jet married" width="336" height="130" />
+		{overlay && <img class="logo-light" src="/logo-light.svg" alt="" width="336" height="130" />}
+	</a>
 
-	<nav id="site-nav" aria-label={t('header.nav')} data-nav>
-		{links.map((link) => <a href={link.href}>{link.label}</a>)}
+	<nav id="site-nav" aria-label={t('header.nav')}>
+		{links.map((link) => <a class="link" href={link.href}>{link.label}</a>)}
 	</nav>
 
 	<div class="lang" role="group" aria-label={t('header.language')}>
 		{
 			locales.map((l) => (
-				<a href={localePath(l, path)} hreflang={localeTag[l]} aria-current={l === locale ? 'true' : undefined}>
+				<a
+					class="link"
+					href={localePath(l, path)}
+					hreflang={localeTag[l]}
+					aria-current={l === locale ? 'true' : undefined}
+				>
 					{localeLabel[l]}
 				</a>
 			))
 		}
 	</div>
 
-	<button type="button" class="menu" aria-expanded="false" aria-controls="site-nav" data-menu-toggle>
+	<button
+		type="button"
+		class="menu"
+		aria-expanded="false"
+		aria-controls="site-nav"
+		data-menu-toggle
+		data-label-open={t('header.menu')}
+		data-label-close={t('header.close')}
+	>
 		{t('header.menu')}
 	</button>
 </header>
 
 <style>
 	.site-header {
-		position: relative;
+		position: fixed;
+		z-index: 10;
+		inset: 0 0 auto;
 		display: flex;
 		align-items: center;
-		gap: 30px;
-		padding: 22px var(--gutter) 0;
-		background: var(--color-sky);
+		gap: clamp(18px, 2vw, 30px);
+		min-height: var(--header);
+		padding: 16px var(--gutter);
+		background: var(--color-champagne);
 		font-size: 17px;
-		font-weight: 500;
+		transition:
+			transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+			background-color 0.3s,
+			color 0.3s;
+	}
+
+	.is-overlay {
+		background: transparent;
+	}
+
+	.is-solid {
+		background: var(--color-champagne);
+	}
+
+	.is-hidden:not(.is-open, :has(:focus-visible)) {
+		transform: translateY(-101%);
 	}
 
 	.logo {
+		position: relative;
+		z-index: 2;
 		flex: none;
 		margin-right: auto;
 	}
 
 	.logo img {
-		width: 176px;
+		width: 144px;
 		height: auto;
+		transition: opacity 0.3s;
+	}
+
+	.logo .logo-light {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+	}
+
+	.is-light {
+		color: #fff;
+	}
+
+	.is-logo-light:not(.is-open) .logo img {
+		opacity: 0;
+	}
+
+	.is-logo-light:not(.is-open) .logo .logo-light {
+		opacity: 1;
 	}
 
 	nav {
 		display: flex;
-		gap: 30px;
-	}
-
-	nav a,
-	.lang a {
-		padding: 10px 0;
-		text-decoration: none;
-	}
-
-	nav a:hover,
-	.lang a:hover {
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 0.3em;
+		gap: clamp(18px, 2vw, 30px);
 	}
 
 	.lang {
+		position: relative;
+		z-index: 2;
 		display: flex;
 		gap: 14px;
 	}
 
 	.lang a {
-		min-width: 30px;
+		min-width: 26px;
 		text-align: center;
-	}
-
-	.lang [aria-current] {
-		font-weight: 700;
-		box-shadow: inset 0 -3px var(--color-gold);
 	}
 
 	.menu {
 		display: none;
+		position: relative;
+		z-index: 2;
 		min-height: 44px;
-		padding: 9px 18px;
-		border: 2px solid var(--color-ink);
-		border-radius: 99px;
+		padding: 0 18px;
+		border: 1px solid currentColor;
 		background: none;
 		color: inherit;
 		font: inherit;
-		font-weight: 600;
 		cursor: pointer;
 	}
 
 	@media (max-width: 1080px) {
-		.site-header {
-			gap: 16px;
-		}
-
 		.menu {
 			display: block;
 		}
 
 		nav {
-			display: none;
-			position: absolute;
-			z-index: 2;
-			top: 100%;
-			left: 0;
-			right: 0;
+			position: fixed;
+			inset: 0;
+			height: 100vh;
+			height: 100svh;
 			flex-direction: column;
-			gap: 0;
-			margin-top: 14px;
-			padding: 14px var(--gutter) 22px;
-			background: #fff;
-			border-bottom: 2px solid var(--color-ink);
-			font-size: 24px;
+			justify-content: center;
+			gap: 4px;
+			padding: 0 var(--gutter);
+			background: var(--color-champagne-deep);
+			font: 36px/1.2 var(--font-display);
+			letter-spacing: -0.02em;
+			visibility: hidden;
+			opacity: 0;
+			transition:
+				opacity 0.35s,
+				visibility 0.35s;
 		}
 
-		nav.is-open {
-			display: flex;
+		nav a {
+			align-self: flex-start;
+		}
+
+		.is-open {
+			color: var(--color-ink);
+		}
+
+		.is-open nav {
+			visibility: visible;
+			opacity: 1;
 		}
 	}
 
-	@media (max-width: 700px) {
+	@media (max-width: 640px) {
+		.site-header {
+			gap: 16px;
+		}
+
 		.logo img {
-			width: 132px;
+			width: 116px;
 		}
 
 		.lang {
-			gap: 6px;
+			gap: 8px;
 		}
 	}
 </style>
 
 <script>
+	const header = document.querySelector<HTMLElement>('[data-header]');
 	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-	const nav = document.querySelector<HTMLElement>('[data-nav]');
 
-	if (toggle && nav) {
+	if (header && toggle) {
 		const setOpen = (open: boolean) => {
-			nav.classList.toggle('is-open', open);
+			header.classList.toggle('is-open', open);
 			toggle.setAttribute('aria-expanded', String(open));
+			toggle.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+			document.body.style.overflow = open ? 'hidden' : '';
 		};
+		const isOpen = () => header.classList.contains('is-open');
 
-		toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-		nav.addEventListener('click', () => setOpen(false));
+		toggle.addEventListener('click', () => setOpen(!isOpen()));
+		header.querySelector('nav')?.addEventListener('click', () => setOpen(false));
 		window.addEventListener('keydown', (event) => {
-			if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+			if (event.key !== 'Escape' || !isOpen()) return;
 			setOpen(false);
 			toggle.focus();
 		});
+		window.matchMedia('(min-width: 1081px)').addEventListener('change', () => setOpen(false));
+
+		// Out of the way while reading on, back as soon as you scroll up.
+		let last = window.scrollY;
+		const onScroll = () => {
+			const y = window.scrollY;
+			const opening = document.querySelector<HTMLElement>('[data-opening]');
+			const start = opening ? opening.offsetHeight - window.innerHeight * 0.8 : 80;
+			if (y < start) header.classList.remove('is-hidden');
+			else if (Math.abs(y - last) > 4) header.classList.toggle('is-hidden', y > last);
+			header.classList.toggle('is-solid', Boolean(opening) && y > start + window.innerHeight * 0.75);
+			last = y;
+		};
+		window.addEventListener('scroll', onScroll, { passive: true });
+		onScroll();
 	}
 </script>

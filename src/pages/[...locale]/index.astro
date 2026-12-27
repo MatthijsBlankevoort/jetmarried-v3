@@ -26,15 +26,16 @@ const { locale } = Astro.props as { locale: Locale };
 
 const settings = await getSettings(locale);
 const home = await getHome(locale);
+const ceremonies = [...home.services, ...home.moreServices];
 ---
 
 <Layout>
-	<Header nav={settings.nav} logoUrl={settings.logoUrl} />
+	<Header nav={settings.nav} logoUrl={settings.logoUrl} overlay />
 	<main>
 		<Hero {...home.hero} />
-		<Intro {...home.intro} />
+		<Intro {...home.intro} ceremonies={ceremonies} />
 		<About {...home.about} />
-		<Services services={home.services} more={home.moreServices} />
+		<Services services={ceremonies} />
 		<Werkwijze {...home.werkwijze} />
 		<Planning {...home.planning} />
 		<Testimonials testimonials={home.testimonials} />

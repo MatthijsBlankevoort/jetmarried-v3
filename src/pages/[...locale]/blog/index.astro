@@ -37,14 +37,13 @@ const settings = await getSettings(locale);
 
 <style>
 	h1 {
-		padding: clamp(36px, 5vw, 80px) var(--gutter);
-		background: var(--color-sky);
+		padding: calc(var(--header) + clamp(36px, 5vw, 90px)) var(--gutter) clamp(36px, 4vw, 70px);
 	}
 
 	.blog-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 		gap: 56px clamp(28px, 4vw, 64px);
-		padding: clamp(40px, 5vw, 80px) var(--gutter) var(--section);
+		padding: 0 var(--gutter) var(--section);
 	}
 </style>

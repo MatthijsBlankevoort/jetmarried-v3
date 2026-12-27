@@ -44,6 +44,8 @@ const photo = { image: z.string().optional(), imageAlt: z.string().default('') }
 
 const service = z.object({
 	id: z.string(),
+	/** Short name under the photo in the overview row. */
+	label: z.string(),
 	title: z.string(),
 	lead: z.string().optional(),
 	text: z.string(),
@@ -75,7 +77,7 @@ const home = defineCollection({
 			portraitAlt: z.string().default(''),
 		}),
 		services: z.array(service),
-		moreServices: z.array(z.object({ id: z.string(), title: z.string(), text: z.string() })),
+		moreServices: z.array(service.pick({ id: true, label: true, title: true, text: true, image: true, imageAlt: true })),
 		werkwijze: z.object({
 			title: z.string(),
 			steps: z.array(z.object({ title: z.string(), text: z.string(), tag: z.string().optional() })),

@@ -1,5 +1,6 @@
 ---
 import Paragraphs from './Paragraphs.astro';
+import { useTranslations } from '../i18n/ui';
 
 interface Service {
 	id: string;
@@ -7,129 +8,54 @@ interface Service {
 	lead?: string;
 	text: string;
 	note?: string;
-	cta: string;
-	image?: string;
-	imageAlt: string;
+	cta?: string;
 }
 
 interface Props {
 	services: Service[];
-	more: { id: string; title: string; text: string }[];
 }
 
-const { services, more } = Astro.props;
+const { services } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
 ---
 
-<section id="ceremonies" class="services">
+{/* The photos of these ceremonies are in the row of Intro.astro, which links here. */}
+<section id="ceremonies" class="section" aria-label={t('services.title')}>
 	{
-		services.map((service, i) => (
-			// The last main service always gets the sky field; the ones before it stay white.
-			<article id={service.id} class:list={['service', i === services.length - 1 ? 'service-sky' : 'service-white']}>
-				{service.image && <img src={service.image} alt={service.imageAlt} loading="lazy" />}
-				<div class="service-text prose">
-					<h2 class="title-md">{service.title}</h2>
+		services.map((service) => (
+			<article id={service.id}>
+				<h2 class="title-md">{service.title}</h2>
+				<div class="prose">
 					{service.lead && <p class="lead">{service.lead}</p>}
 					<Paragraphs text={service.text} />
 					{service.note && <p class="note">{service.note}</p>}
-					<a class="btn" href="#contact">
-						{service.cta}
-					</a>
+					{service.cta && (
+						<a class="btn" href="#contact">
+							{service.cta}
+						</a>
+					)}
 				</div>
 			</article>
 		))
 	}
-	<div class="more">
-		{
-			more.map((item) => (
-				<div id={item.id} class="prose">
-					<h2 class="title-sm">{item.title}</h2>
-					<Paragraphs text={item.text} />
-				</div>
-			))
-		}
-	</div>
 </section>
 
 <style>
-	.services {
-		padding-top: var(--section);
-	}
-
-	.service {
+	article {
 		display: grid;
-		align-items: center;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+		gap: 24px clamp(28px, 6vw, 120px);
+		padding: clamp(32px, 3.6vw, 64px) 0 clamp(44px, 5vw, 92px);
+		border-top: 1px solid var(--color-line);
 	}
 
-	.service img {
-		width: 100%;
-		object-fit: cover;
+	article:last-child {
+		padding-bottom: 0;
 	}
 
-	.service-white {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-		gap: clamp(28px, 6vw, 110px);
-		margin-bottom: clamp(64px, 8vw, 130px);
-		padding-right: var(--gutter);
-	}
-
-	.service-white img {
-		height: clamp(420px, 52vw, 820px);
-		object-position: 60% 40%;
-	}
-
-	.service-sky {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		background: var(--color-sky);
-	}
-
-	.service-sky .service-text {
-		order: -1;
-		padding: clamp(40px, 5vw, 80px) clamp(28px, 5vw, 90px) clamp(40px, 5vw, 80px) var(--gutter);
-	}
-
-	.service-sky img {
-		height: 100%;
-		min-height: clamp(440px, 54vw, 860px);
-	}
-
-	.service-text {
-		max-width: 680px;
-	}
-
-	.more {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
-		gap: clamp(36px, 6vw, 110px);
-		padding: clamp(56px, 7vw, 110px) var(--gutter) 0;
-	}
-
-	.more > div {
-		padding-top: 22px;
-		border-top: 2px solid var(--color-ink);
-	}
-
-	@media (max-width: 900px) {
-		.service-white,
-		.service-sky {
+	@media (max-width: 820px) {
+		article {
 			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.service-white {
-			padding-right: 0;
-		}
-
-		.service-white .service-text {
-			padding-inline: var(--gutter);
-		}
-
-		.service-sky .service-text {
-			order: 0;
-			padding-right: var(--gutter);
-		}
-
-		.service-sky img {
-			height: clamp(300px, 80vw, 560px);
-			min-height: 0;
 		}
 	}
 </style>

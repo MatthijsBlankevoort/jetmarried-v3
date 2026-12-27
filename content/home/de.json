@@ -16,14 +16,15 @@
     "blogText": "Manchmal führt das Leben einen auf ganz unerwartete Wege. Möchtet ihr wissen, warum ich Traurednerin geworden bin? Dann lest gerne meinen Blog",
     "blogLinkLabel": "„ja, ich will“",
     "blogSlug": "ja-ik-wil",
-    "image": "/uploads/herbevestiging-kerk.webp",
-    "imageAlt": "Eine Braut und Mariëtte lachen zusammen während einer Zeremonie in einer kleinen Kirche, der Bräutigam schaut zu",
+    "image": "/uploads/blog-strandceremonie.webp",
+    "imageAlt": "Gäste verfolgen auf einer Terrasse am Strand eine Zeremonie von Mariëtte",
     "portrait": "/uploads/profielfoto.webp",
     "portraitAlt": "Porträt von Mariëtte Boot"
   },
   "services": [
     {
       "id": "ceremonieel",
+      "label": "Freie Trauung",
       "title": "Träumt ihr auch von einer freien Trauung auf eurer Lieblingsinsel Texel?",
       "lead": "Möchtet ihr euch zum Beispiel am Strand von Texel oder in einer romantischen Texeler Schafscheune das Ja-Wort geben – ganz nach euren eigenen Wünschen?",
       "text": "Und das mit einer Traurednerin von Texel, die eure Zeremonie auf Deutsch gestaltet?\n\nGanz gleich, ob ihr diesen besonderen Moment ganz intim zu zweit, im kleinen Kreis oder mit einer großen Gesellschaft feiern möchtet: Bei einer freien Trauung entscheidet ihr selbst, wie euer großer Tag aussehen soll!",
@@ -35,13 +36,19 @@
   "moreServices": [
     {
       "id": "herbevestiging",
+      "label": "Ehejubiläum",
       "title": "Ein besonderes Geschenk zum Ehejubiläum!",
-      "text": "Schon lange verheiratet, viel gemeinsam erlebt und immer noch glücklich miteinander? Wie schön, diesen besonderen Moment noch einmal zu erleben – diesmal auf eurer geliebten Urlaubsinsel Texel, gemeinsam mit euren Kindern, Enkelkindern und der ganzen Familie!"
+      "text": "Schon lange verheiratet, viel gemeinsam erlebt und immer noch glücklich miteinander? Wie schön, diesen besonderen Moment noch einmal zu erleben – diesmal auf eurer geliebten Urlaubsinsel Texel, gemeinsam mit euren Kindern, Enkelkindern und der ganzen Familie!",
+      "image": "/uploads/herbevestiging-kerk.webp",
+      "imageAlt": "Eine Braut und Mariëtte lachen zusammen während einer Zeremonie in einer kleinen Kirche, der Bräutigam schaut zu"
     },
     {
       "id": "vriendschap",
+      "label": "Freundschaft",
       "title": "Eine Freundschaft feiern und besiegeln",
-      "text": "Ihr verbindet tiefe Liebe und innige Verbundenheit, seid aber noch nicht bereit für etwas Offizielles? Mit einer persönlichen Zeremonie gebt ihr euch ein Versprechen – als Zeichen eurer Liebe und Treue auf der wunderschönen Insel Texel."
+      "text": "Ihr verbindet tiefe Liebe und innige Verbundenheit, seid aber noch nicht bereit für etwas Offizielles? Mit einer persönlichen Zeremonie gebt ihr euch ein Versprechen – als Zeichen eurer Liebe und Treue auf der wunderschönen Insel Texel.",
+      "image": "/uploads/detail-strand.webp",
+      "imageAlt": "Mariëtte unterschreibt mit einem Paar an einem weißen Tisch"
     }
   ],
   "werkwijze": {

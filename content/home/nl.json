@@ -17,14 +17,15 @@
     "blogText": "Soms komen er dingen op je pad. Wil je weten hoe dat bij mij ging? Lees dit in mijn blog",
     "blogLinkLabel": "'ja, ik wil'",
     "blogSlug": "ja-ik-wil",
-    "image": "/uploads/herbevestiging-kerk.webp",
-    "imageAlt": "Een bruid en Mariëtte lachen samen tijdens een ceremonie in een kerkje, de bruidegom kijkt toe",
+    "image": "/uploads/blog-strandceremonie.webp",
+    "imageAlt": "Gasten kijken op een terras aan het strand naar een ceremonie van Mariëtte",
     "portrait": "/uploads/profielfoto.webp",
     "portraitAlt": "Portret van Mariëtte Boot"
   },
   "services": [
     {
       "id": "wettelijk",
+      "label": "Wettelijk huwelijk",
       "title": "Een wettelijk huwelijk? Neem je eigen trouwambtenaar mee!",
       "lead": "Willen jullie elkaar het jawoord geven met een 'trouwvrouw' die écht bij jullie past?",
       "text": "Iemand met wie het klikt en de tijd neemt. Iemand die begrijpt wat jullie samen zo bijzonder maakt?\n\nIk mag als zelfstandig trouwambtenaar een wettelijk huwelijk of partnerschap voltrekken, op Texel en in alle overige Nederlandse gemeenten die 'BABS voor 1 dag' toestaan.",
@@ -35,6 +36,7 @@
     },
     {
       "id": "ceremonieel",
+      "label": "Ceremonieel huwelijk",
       "title": "Een ceremonieel huwelijk? Jullie liefde, jullie keuzes!",
       "lead": "Trouwen op een bijzondere locatie? Het ja-woord geven op een manier die helemaal bij jullie past?",
       "text": "Of dat nu heel intiem met z'n tweeën is, in kleine kring of met een groot gezelschap. Tijdens een ceremonieel huwelijk bepalen jullie dat allemaal zelf!",
@@ -47,13 +49,19 @@
   "moreServices": [
     {
       "id": "herbevestiging",
+      "label": "Herbevestiging",
       "title": "Herbevestiging van een huwelijk",
-      "text": "Een mooi cadeau bij een jubileum!\n\nLang geleden getrouwd, veel meegemaakt en nog steeds heel gelukkig samen? Beleef dat moment nogmaals, maar dit keer met kinderen en kleinkinderen..."
+      "text": "Een mooi cadeau bij een jubileum!\n\nLang geleden getrouwd, veel meegemaakt en nog steeds heel gelukkig samen? Beleef dat moment nogmaals, maar dit keer met kinderen en kleinkinderen...",
+      "image": "/uploads/herbevestiging-kerk.webp",
+      "imageAlt": "Een bruid en Mariëtte lachen samen tijdens een ceremonie in een kerkje, de bruidegom kijkt toe"
     },
     {
       "id": "vriendschap",
+      "label": "Bevestiging vriendschap",
       "title": "Bevestiging vriendschap",
-      "text": "Een intense vriendschap maar nog niet toe aan iets officieels?\n\nDoe een belofte aan elkaar tijdens een bijzondere ceremonie waarin jullie liefde, verbondenheid en trouw centraal staan."
+      "text": "Een intense vriendschap maar nog niet toe aan iets officieels?\n\nDoe een belofte aan elkaar tijdens een bijzondere ceremonie waarin jullie liefde, verbondenheid en trouw centraal staan.",
+      "image": "/uploads/detail-strand.webp",
+      "imageAlt": "Mariëtte tekent met een paar aan een witte tafel"
     }
   ],
   "werkwijze": {
