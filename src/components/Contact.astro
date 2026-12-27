@@ -16,17 +16,8 @@ const { title, text, contactName, phone, phoneHref, email, priceNote } = Astro.p
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<section id="contact" class="contact section">
-	<div class="prose">
-		<h2 class="title-md">{title}</h2>
-		<p class="lead">{priceNote}</p>
-		<Paragraphs text={text} />
-		<address>
-			{contactName}<br />
-			<a href={`mailto:${email}`}>{email}</a><br />
-			<a href={`tel:${phoneHref}`}>{phone}</a>
-		</address>
-	</div>
+<section id="contact" class="contact" data-fabric>
+	<h2>{title}</h2>
 	<form>
 		<label class="form-field">
 			<span>{t('contact.name')}</span>
@@ -38,7 +29,7 @@ const t = useTranslations(Astro.currentLocale);
 		</label>
 		<label class="form-field">
 			<span>{t('contact.message')}</span>
-			<textarea name="message" rows="6"></textarea>
+			<textarea name="message" rows="4"></textarea>
 		</label>
 		<label class="form-consent">
 			<input type="checkbox" name="consent" />
@@ -46,46 +37,70 @@ const t = useTranslations(Astro.currentLocale);
 		</label>
 		<button type="submit" class="btn">{t('contact.submit')}</button>
 	</form>
+	<div class="prose">
+		<Paragraphs text={text} />
+		<address>
+			{contactName}<br />
+			<a href={`mailto:${email}`}>{email}</a><br />
+			<a href={`tel:${phoneHref}`}>{phone}</a>
+		</address>
+		<p class="note">{priceNote}</p>
+	</div>
 </section>
 
 <style>
 	.contact {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: clamp(40px, 7vw, 130px);
-		background: var(--color-champagne-deep);
+		grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+		gap: clamp(50px, 7vw, 130px) clamp(40px, 9vw, 180px);
+		padding: clamp(110px, 13vw, 240px) var(--gutter) clamp(90px, 9vw, 170px);
+	}
+
+	h2 {
+		grid-column: 1 / -1;
+		max-width: 12em;
+		font-size: clamp(42px, 7.2vw, 170px);
+		line-height: 1;
+		letter-spacing: -0.045em;
 	}
 
 	address {
-		margin-top: 1.4em;
-		font-style: normal;
-		line-height: 1.8;
+		margin: 1.4em 0 2em;
+		font: clamp(22px, 1.9vw, 34px) / 1.5 var(--font-display);
+		letter-spacing: -0.02em;
+		overflow-wrap: anywhere;
 	}
 
 	.form-field {
 		display: block;
-		margin-bottom: 22px;
+		margin-bottom: 34px;
 	}
 
 	.form-field span {
 		display: block;
-		margin-bottom: 6px;
 	}
 
 	.form-field input,
 	.form-field textarea {
 		display: block;
 		width: 100%;
-		padding: 13px 14px;
-		border: 1px solid var(--color-ink);
+		padding: 6px 0 12px;
+		border: 0;
+		border-bottom: 1px solid var(--color-ink);
 		border-radius: 0;
-		background: var(--color-champagne);
+		background: none;
 		color: inherit;
-		font: inherit;
+		font: clamp(24px, 2.2vw, 40px) / 1.3 var(--font-display);
 	}
 
 	.form-field textarea {
 		resize: vertical;
+	}
+
+	.form-field :is(input, textarea):focus-visible {
+		outline: none;
+		border-bottom-color: var(--color-gold);
+		box-shadow: 0 3px var(--color-gold);
 	}
 
 	.form-consent {
@@ -93,6 +108,7 @@ const t = useTranslations(Astro.currentLocale);
 		align-items: center;
 		gap: 12px;
 		min-height: 44px;
+		margin-bottom: 26px;
 	}
 
 	.form-consent input {
@@ -103,7 +119,7 @@ const t = useTranslations(Astro.currentLocale);
 		accent-color: var(--color-ink);
 	}
 
-	@media (max-width: 800px) {
+	@media (max-width: 820px) {
 		.contact {
 			grid-template-columns: minmax(0, 1fr);
 		}

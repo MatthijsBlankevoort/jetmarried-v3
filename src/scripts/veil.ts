@@ -5,6 +5,7 @@
  *    bottom on narrow ones) and is drawn aside while you scroll.
  * 2. The train comes up over the photo from below and turns into the flat page
  *    colour, so the opening has no hard bottom edge.
+ * Sections marked with data-fabric show the folds of the train again further down.
  *
  * Without WebGL the page keeps the still gradient veil from Hero.astro.
  */
@@ -16,6 +17,7 @@ uniform float uTime;
 uniform float uOpen;     // 0 = curtain hangs, 1 = drawn aside
 uniform float uBottom;   // bottom of the opening, in viewport heights
 uniform float uNarrow;
+uniform vec2 uFabric;    // top and bottom of the data-fabric section on screen, in viewport heights
 uniform vec2 uPointer, uSpeed;
 
 const vec3 LIGHT = vec3(1., .988, .962);
@@ -71,6 +73,7 @@ void main() {
 	if (below > -.02) {
 		// The folds fade out further down, until the fabric is the plain page colour.
 		float relief = 1. - .75 * smoothstep(.7, 1.6, below) - .25 * smoothstep(1.6, 2.4, below);
+		relief = max(relief, .8 * smoothstep(uFabric.x - .1, uFabric.x + .5, uv.y) * (1. - smoothstep(uFabric.y - .5, uFabric.y + .1, uv.y)));
 		for (int i = 0; i < 3; i++) {
 			float s = float(i);
 			float d = below - s * .10 - .007 * folds(uv * 1.3 - vec2(0., uBottom), s + 3.);
@@ -114,7 +117,7 @@ void main() {
 
 	// A little grain against banding, only where there is fabric relief.
 	float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.23))) * 43758.5) - .5;
-	result.rgb += grain * .012 * result.a * (1. - smoothstep(1.2, 2.2, below));
+	result.rgb += grain * .012 * result.a * step(below, 2.2);
 	gl_FragColor = result;
 }`;
 
@@ -129,6 +132,7 @@ type Uniforms = {
 	uOpen: number;
 	uBottom: number;
 	uNarrow: number;
+	uFabric: [number, number];
 	uPointer: [number, number];
 	uSpeed: [number, number];
 };
@@ -168,6 +172,7 @@ const createFabric = (canvas: HTMLCanvasElement) => {
 		uOpen: at('uOpen'),
 		uBottom: at('uBottom'),
 		uNarrow: at('uNarrow'),
+		uFabric: at('uFabric'),
 		uPointer: at('uPointer'),
 		uSpeed: at('uSpeed'),
 	};
@@ -187,6 +192,7 @@ const createFabric = (canvas: HTMLCanvasElement) => {
 		gl.uniform1f(locations.uOpen, u.uOpen);
 		gl.uniform1f(locations.uBottom, u.uBottom);
 		gl.uniform1f(locations.uNarrow, u.uNarrow);
+		gl.uniform2f(locations.uFabric, ...u.uFabric);
 		gl.uniform2f(locations.uPointer, ...u.uPointer);
 		gl.uniform2f(locations.uSpeed, ...u.uSpeed);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -198,6 +204,7 @@ const opening = document.querySelector<HTMLElement>('[data-opening]');
 const copy = document.querySelector<HTMLElement>('[data-copy]');
 const photo = document.querySelector<HTMLElement>('[data-photo]');
 const header = document.querySelector<HTMLElement>('[data-header]');
+const fabrics = [...document.querySelectorAll<HTMLElement>('[data-fabric]')];
 const draw = canvas && createFabric(canvas);
 
 if (canvas && opening && copy && draw) {
@@ -225,7 +232,10 @@ if (canvas && opening && copy && draw) {
 		const bottom = opening.getBoundingClientRect().bottom / canvas.clientHeight;
 
 		// Past this point the fabric is the plain page colour, so there is nothing left to draw.
-		const visible = bottom > -2;
+		const fabric = fabrics
+			.map((el) => el.getBoundingClientRect())
+			.find((box) => box.bottom > 0 && box.top < canvas.clientHeight);
+		const visible = bottom > -2 || Boolean(fabric);
 		canvas.style.visibility = visible ? '' : 'hidden';
 		if (!visible) return;
 
@@ -266,9 +276,12 @@ if (canvas && opening && copy && draw) {
 			uOpen: curtain,
 			uBottom: bottom,
 			uNarrow: narrow ? 1 : 0,
+			uFabric: fabric ? [fabric.top / canvas.clientHeight, fabric.bottom / canvas.clientHeight] : [9, 9],
 			uPointer: [pointer.x, pointer.y],
 			uSpeed: [clamp(speed.x, -2, 2), clamp(speed.y, -2, 2)],
 		});
 	};
 	requestAnimationFrame(frame);
 }
+
+export {};

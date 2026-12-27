@@ -72,7 +72,6 @@ const home = defineCollection({
 			blogText: z.string().optional(),
 			blogLinkLabel: z.string().optional(),
 			blogSlug: z.string().optional(),
-			...photo,
 			portrait: z.string().optional(),
 			portraitAlt: z.string().default(''),
 		}),

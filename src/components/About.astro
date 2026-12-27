@@ -8,76 +8,75 @@ interface Props {
 	blogText?: string;
 	blogLinkLabel?: string;
 	blogSlug?: string;
-	image?: string;
-	imageAlt: string;
 	portrait?: string;
 	portraitAlt: string;
 }
 
-const { title, text, blogText, blogLinkLabel, blogSlug, image, imageAlt, portrait, portraitAlt } = Astro.props;
+const { title, text, blogText, blogLinkLabel, blogSlug, portrait, portraitAlt } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 ---
 
-<section id="over" class="about">
-	<div class="about-row">
-		{portrait && <img class="about-portrait" src={portrait} alt={portraitAlt} loading="lazy" />}
-		<div class="prose">
-			<h2 class="title-lg">{title}</h2>
-			<Paragraphs text={text} />
-			{
-				blogText && blogLinkLabel && blogSlug && (
-					<p>
-						{blogText} <a href={localePath(locale, `/blog/${blogSlug}/`)}>{blogLinkLabel}</a>.
-					</p>
-				)
-			}
-		</div>
+{/* The name runs across the full width and over the lower part of the portrait. */}
+<section id="over" class="about" style={`--size: ${(175 / title.length).toFixed(2)}vw`} data-scroll="view">
+	{portrait && <img src={portrait} alt={portraitAlt} loading="lazy" />}
+	<h2>{title}</h2>
+	<div class="prose">
+		<Paragraphs text={text} />
+		{
+			blogText && blogLinkLabel && blogSlug && (
+				<p>
+					{blogText} <a href={localePath(locale, `/blog/${blogSlug}/`)}>{blogLinkLabel}</a>.
+				</p>
+			)
+		}
 	</div>
-	{image && <img class="about-photo" src={image} alt={imageAlt} loading="lazy" />}
 </section>
 
 <style>
 	.about {
-		position: relative;
-		z-index: 2;
+		overflow-x: clip;
+		padding: clamp(110px, 15vw, 280px) var(--gutter) clamp(110px, 14vw, 260px);
 	}
 
-	.about-row {
-		display: grid;
-		grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-		gap: clamp(32px, 8vw, 170px);
-		align-items: center;
-		padding: 0 var(--gutter) var(--section);
-	}
-
-	.about-portrait {
-		width: 100%;
+	img {
+		width: min(31vw, 440px);
 		height: auto;
+		margin-left: 46vw;
 	}
 
 	h2 {
-		margin-bottom: 0.4em;
+		position: relative;
+		margin: calc(var(--size) * -0.82) 0 0 -0.04em;
+		font-size: var(--size);
+		line-height: 1;
+		letter-spacing: -0.05em;
+		white-space: nowrap;
 	}
 
-	.about-photo {
-		width: 100%;
-		height: clamp(360px, 50vw, 900px);
-		object-fit: cover;
-		object-position: 50% 22%;
+	/* Name and portrait drift in opposite directions. */
+	:global(.has-motion) h2 {
+		transform: translateX(calc((0.42 - var(--p, 0.42)) * 9vw));
+	}
+
+	:global(.has-motion) img {
+		transform: translateY(calc((0.42 - var(--p, 0.42)) * 13vw));
+	}
+
+	.prose {
+		width: min(100%, 32em);
+		margin: clamp(30px, 4vw, 80px) 0 0 13vw;
+		font-size: clamp(19px, 1.5vw, 26px);
+		line-height: 1.55;
 	}
 
 	@media (max-width: 820px) {
-		.about-row {
-			grid-template-columns: minmax(0, 1fr);
+		img {
+			width: 66vw;
+			margin-left: auto;
 		}
 
-		.about-portrait {
-			width: min(68vw, 400px);
-		}
-
-		.about-photo {
-			height: 100vw;
-			object-position: 70% 20%;
+		.prose {
+			margin-left: 0;
 		}
 	}
 </style>
