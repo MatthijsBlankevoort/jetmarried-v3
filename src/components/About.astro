@@ -1,108 +1,89 @@
 ---
-import Photo from './Photo.astro';
-import { useTranslations } from '../i18n/ui';
+import Paragraphs from './Paragraphs.astro';
+import { localePath, toLocale } from '../i18n/ui';
 
 interface Props {
-	eyebrow: string;
-	titleLine1: string;
-	titleLine2: string;
-	paragraph1Before: string;
-	motto: string;
-	paragraph1After: string;
-	paragraph2: string;
-	image?: string | null;
+	title: string;
+	text: string;
+	blogText?: string;
+	blogLinkLabel?: string;
+	blogSlug?: string;
+	image?: string;
+	imageAlt: string;
+	portrait?: string;
+	portraitAlt: string;
 }
 
-const { eyebrow, titleLine1, titleLine2, paragraph1Before, motto, paragraph1After, paragraph2, image } = Astro.props;
-const t = useTranslations(Astro.currentLocale);
+const { title, text, blogText, blogLinkLabel, blogSlug, image, imageAlt, portrait, portraitAlt } = Astro.props;
+const locale = toLocale(Astro.currentLocale);
 ---
 
-<div id="over" class="about">
-	<div class="about-media" data-reveal>
-		<Photo src={image} alt={t('about.photoAlt')} label={t('about.photoLabel')} class="about-photo" />
+<section id="over" class="about">
+	{image && <img class="about-photo" src={image} alt={imageAlt} loading="lazy" />}
+	<div class:list={['about-panel', { 'about-panel-overlap': image }]}>
+		<div class="prose">
+			<h2 class="title-md">{title}</h2>
+			<Paragraphs text={text} />
+			{
+				blogText && blogLinkLabel && blogSlug && (
+					<p>
+						{blogText} <a href={localePath(locale, `/blog/${blogSlug}/`)}>{blogLinkLabel}</a>.
+					</p>
+				)
+			}
+		</div>
+		{portrait && <img class="about-portrait" src={portrait} alt={portraitAlt} loading="lazy" />}
 	</div>
-	<div>
-		<div class="eyebrow" data-reveal>{eyebrow}</div>
-		<h2 class="about-title" data-reveal>{titleLine1}<br />{titleLine2}</h2>
-		<p class="about-text" data-reveal>
-			{paragraph1Before} <span class="motto" data-motto><span class="motto-line" data-motto-line></span
-				>{motto}</span> {paragraph1After}
-		</p>
-		<p class="about-text" data-reveal>{paragraph2}</p>
-		<a href="#blog" class="btn btn-bordered" data-reveal>{t('about.cta')}</a>
-	</div>
-</div>
+</section>
 
 <style>
-	.about {
+	.about-photo {
+		width: 100%;
+		height: clamp(420px, 62vw, 980px);
+		object-fit: cover;
+		object-position: 50% 48%;
+	}
+
+	.about-panel {
+		position: relative;
 		display: grid;
-		grid-template-columns: 0.9fr 1.1fr;
-		gap: clamp(40px, 6vw, 90px);
-		padding: clamp(60px, 7vw, 110px) clamp(24px, 4vw, 60px);
-		align-items: center;
+		grid-template-columns: minmax(0, 1fr) clamp(130px, 15vw, 230px);
+		gap: clamp(24px, 4vw, 64px);
+		align-items: start;
+		width: min(66%, 1000px);
+		margin-left: auto;
+		padding: clamp(32px, 4.6vw, 76px) var(--gutter) 0 clamp(24px, 4.6vw, 76px);
+		background: #fff;
 	}
 
-	.about-media {
-		position: relative;
+	.about-panel-overlap {
+		margin-top: clamp(-240px, -13vw, -60px);
 	}
 
-	.about-media :global(.about-photo) {
-		aspect-ratio: 4 / 5;
-		border-radius: 34px;
-		align-items: flex-end;
-		padding: 20px;
-		white-space: pre-line;
+	.about-portrait {
+		width: 100%;
+		height: auto;
 	}
 
-	.about-title {
-		margin: 0 0 28px;
-		font-family: var(--font-display);
-		font-weight: 300;
-		font-size: clamp(36px, 4.2vw, 56px);
-		line-height: 1.06;
-		text-wrap: balance;
+	@media (max-width: 900px) {
+		.about-panel {
+			width: calc(100% - 20px);
+			padding-left: 24px;
+		}
 	}
 
-	.about-text {
-		margin: 0 0 20px;
-		font-size: 17px;
-		line-height: 1.85;
-		font-weight: 300;
-		color: var(--color-text-muted);
-		max-width: 56ch;
-		text-wrap: pretty;
-	}
+	@media (max-width: 640px) {
+		.about-photo {
+			height: 112vw;
+			object-position: 44% 50%;
+		}
 
-	.motto {
-		position: relative;
-		display: inline-block;
-		font-family: var(--font-display);
-		font-style: italic;
-		font-size: 22px;
-		line-height: 1;
-		color: #7d5f3e;
-		white-space: nowrap;
-	}
+		.about-panel {
+			grid-template-columns: minmax(0, 1fr);
+		}
 
-	.motto-line {
-		position: absolute;
-		left: 0;
-		right: 0;
-		bottom: -3px;
-		height: 2px;
-		background: var(--color-gold-light);
-		border-radius: 2px;
-		transform: scaleX(0);
-		transform-origin: left;
-	}
-
-	.about :global(.btn-bordered) {
-		margin-top: 14px;
-	}
-
-	@media (max-width: 780px) {
-		.about {
-			grid-template-columns: 1fr;
+		.about-portrait {
+			width: 150px;
 		}
 	}
 </style>

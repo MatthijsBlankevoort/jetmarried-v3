@@ -20,7 +20,6 @@ const posts = defineCollection({
 		date: z.coerce.date(),
 		excerpt: z.string(),
 		cover: z.string().optional(),
-		coverLabel: z.string().default('FOTO — nieuw artikel'),
 	}),
 });
 
@@ -30,7 +29,6 @@ const settings = defineCollection({
 	loader: glob({ pattern: '*.json', base: './content/settings', generateId: withoutExtension }),
 	schema: z.object({
 		logoUrl: z.string(),
-		headerCta: z.string(),
 		nav: z.array(navLink),
 		contactName: z.string(),
 		phone: z.string(),
@@ -38,64 +36,54 @@ const settings = defineCollection({
 		email: z.string(),
 		kvk: z.string(),
 		priceNote: z.string(),
-		footerSocials: z.array(navLink),
+		footerLinks: z.array(navLink),
 	}),
 });
 
-const ceremony = z.object({
+const photo = { image: z.string().optional(), imageAlt: z.string().default('') };
+
+const service = z.object({
 	id: z.string(),
 	title: z.string(),
-	imageLabel: z.string(),
-	image: z.string().optional(),
-	description: z.string(),
-	bullets: z.array(z.string()),
-});
-
-const step = z.object({
-	number: z.string(),
-	title: z.string(),
+	lead: z.string().optional(),
 	text: z.string(),
-	tag: z.string(),
+	note: z.string().optional(),
+	cta: z.string(),
+	...photo,
 });
 
-const location = z.object({
-	name: z.string(),
-	imageLabel: z.string(),
-	image: z.string().optional(),
-});
-
-const testimonial = z.object({
-	quote: z.string(),
-	author: z.string(),
-	highlight: z.boolean().default(false),
-});
-
-const faqItem = z.object({ q: z.string(), a: z.string() });
-
-const twoLineTitle = z.object({ titleLine1: z.string(), titleLine2: z.string() });
-
+/** `text` and `quote` fields may hold several paragraphs, separated by a blank line. */
 const home = defineCollection({
 	loader: glob({ pattern: '*.json', base: './content/home', generateId: withoutExtension }),
 	schema: z.object({
-		hero: twoLineTitle.extend({ text: z.string(), image: z.string().optional() }),
-		marqueeText: z.string(),
-		about: twoLineTitle.extend({
-			eyebrow: z.string(),
-			paragraph1Before: z.string(),
-			motto: z.string(),
-			paragraph1After: z.string(),
-			paragraph2: z.string(),
-			image: z.string().optional(),
+		hero: z.object({
+			title: z.string(),
+			subtitle: z.string().optional(),
+			text: z.string(),
+			cta: z.string(),
+			...photo,
 		}),
-		ceremoniesIntro: z.object({ title: z.string(), text: z.string() }),
-		ceremonies: z.array(ceremony),
-		werkwijze: z.object({ title: z.string(), steps: z.array(step) }),
-		locationsIntro: z.object({ title: z.string(), text: z.string() }),
-		locations: z.array(location),
-		testimonialsLinkLabel: z.string(),
-		testimonials: z.array(testimonial),
-		faq: z.array(faqItem),
-		contact: twoLineTitle.extend({ text: z.string() }),
+		intro: z.object({ title: z.string(), text: z.string() }),
+		about: z.object({
+			title: z.string(),
+			text: z.string(),
+			blogText: z.string().optional(),
+			blogLinkLabel: z.string().optional(),
+			blogSlug: z.string().optional(),
+			...photo,
+			portrait: z.string().optional(),
+			portraitAlt: z.string().default(''),
+		}),
+		services: z.array(service),
+		moreServices: z.array(z.object({ id: z.string(), title: z.string(), text: z.string() })),
+		werkwijze: z.object({
+			title: z.string(),
+			steps: z.array(z.object({ title: z.string(), text: z.string(), tag: z.string().optional() })),
+		}),
+		planning: z.object({ title: z.string(), text: z.string(), ...photo }),
+		testimonials: z.array(z.object({ quote: z.string(), author: z.string() })),
+		faq: z.array(z.object({ q: z.string(), a: z.string() })),
+		contact: z.object({ title: z.string(), text: z.string() }),
 	}),
 });
 

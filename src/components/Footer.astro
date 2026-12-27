@@ -2,56 +2,28 @@
 interface Props {
 	contactName: string;
 	kvk: string;
-	socials: { label: string; href: string }[];
-	logoUrl: string;
+	links: { label: string; href: string }[];
 }
 
-const { contactName, kvk, socials, logoUrl } = Astro.props;
+const { contactName, kvk, links } = Astro.props;
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-	<a href="#top" class="footer-logo">
-		<img src={logoUrl} alt="Jetmarried" />
-	</a>
-	<span>© {currentYear} Jetmarried · {contactName} · KVK {kvk}</span>
-	<span class="footer-links">
-		{socials.map((s) => <a href={s.href}>{s.label}</a>)}
-	</span>
+<footer>
+	<span>© {currentYear} Jet married, {contactName}. KVK {kvk}</span>
+	{links.map((link) => <a href={link.href}>{link.label}</a>)}
 </footer>
 
 <style>
-	.site-footer {
+	footer {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 20px;
-		justify-content: space-between;
-		align-items: center;
-		max-width: 1600px;
-		margin: 44px auto 48px;
-		padding: 26px clamp(24px, 4vw, 60px) 0;
-		border-top: 1px solid var(--color-border);
-		color: var(--color-text-mutedest);
-		font-size: 13.5px;
-		font-weight: 300;
+		gap: 10px 28px;
+		padding: 28px var(--gutter);
+		font-size: 16px;
 	}
 
-	.footer-logo {
-		display: flex;
-		align-items: center;
-	}
-
-	.footer-logo img {
-		height: 30px;
-		width: auto;
-		display: block;
-	}
-
-	.footer-links {
-		display: flex;
-		gap: 24px;
-		font-size: 11.5px;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
+	span {
+		margin-right: auto;
 	}
 </style>

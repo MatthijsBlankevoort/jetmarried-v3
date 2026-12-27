@@ -1,0 +1,41 @@
+---
+import Paragraphs from './Paragraphs.astro';
+
+interface Props {
+	title: string;
+	text: string;
+	image?: string;
+	imageAlt: string;
+}
+
+const { title, text, image, imageAlt } = Astro.props;
+---
+
+<section id="locaties" class="planning">
+	<div class="prose">
+		<h2 class="title-md">{title}</h2>
+		<Paragraphs text={text} />
+	</div>
+	{image && <img src={image} alt={imageAlt} loading="lazy" />}
+</section>
+
+<style>
+	.planning {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		gap: clamp(32px, 6vw, 110px);
+		align-items: end;
+		padding: 0 var(--gutter) var(--section);
+	}
+
+	img {
+		width: 100%;
+		height: auto;
+	}
+
+	@media (max-width: 800px) {
+		.planning {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

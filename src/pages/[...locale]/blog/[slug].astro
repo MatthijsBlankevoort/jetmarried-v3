@@ -4,7 +4,6 @@ import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
-import Photo from '../../../components/Photo.astro';
 import { locales, localeParam, localePath, formatDate, useTranslations, type Locale } from '../../../i18n/ui';
 import { getPosts, getSettings, postSlug } from '../../../lib/content';
 
@@ -29,79 +28,64 @@ const settings = await getSettings(locale);
 const dateLabel = formatDate(post.data.date, locale);
 ---
 
-<Layout title={`${post.data.title} — Jetmarried`} description={post.data.excerpt}>
-	<Header nav={settings.nav} logoUrl={settings.logoUrl} headerCta={settings.headerCta} />
+<Layout title={`${post.data.title} | Jet married`} description={post.data.excerpt}>
+	<Header nav={settings.nav} logoUrl={settings.logoUrl} />
 	<main>
-		<article class="post">
+		<article>
 			<div class="post-head">
-				<div class="eyebrow" data-reveal>{dateLabel}</div>
-				<h1 class="section-title post-title" data-reveal>{post.data.title}</h1>
+				<h1 class="title-lg">{post.data.title}</h1>
+				<p><time datetime={post.data.date.toISOString()}>{dateLabel}</time></p>
 			</div>
-			<Photo src={post.data.cover} alt={post.data.title} label={post.data.coverLabel} class="post-cover" />
-			<div class="post-body" data-reveal>
+			{post.data.cover && <img src={post.data.cover} alt="" />}
+			<div class="post-body">
 				<Content />
+				<p><a href={localePath(locale, '/blog/')}>{t('blog.back')}</a></p>
 			</div>
-			<a href={localePath(locale, '/blog/')} class="btn btn-bordered post-back">{t('blog.back')}</a>
 		</article>
 	</main>
-	<Footer contactName={settings.contactName} kvk={settings.kvk} socials={settings.footerSocials} logoUrl={settings.logoUrl} />
+	<Footer contactName={settings.contactName} kvk={settings.kvk} links={settings.footerLinks} />
 </Layout>
 
 <style>
-	.post {
-		max-width: 780px;
-		margin: 0 auto;
-		padding: clamp(140px, 14vw, 180px) clamp(24px, 4vw, 60px) clamp(60px, 7vw, 110px);
-	}
-
 	.post-head {
-		margin-bottom: 32px;
+		padding: clamp(36px, 5vw, 80px) var(--gutter);
+		background: var(--color-sky);
 	}
 
-	.post-title {
-		margin: 0;
-		font-size: clamp(34px, 4vw, 50px);
-		line-height: 1.08;
+	.post-head h1 {
+		max-width: 20ch;
+		margin-bottom: 18px;
 	}
 
-	.post :global(.post-cover) {
-		aspect-ratio: 16 / 9;
-		border-radius: 30px;
-		padding: 20px;
-		margin-bottom: 40px;
+	img {
+		width: 100%;
+		height: clamp(300px, 52vw, 760px);
+		object-fit: cover;
+		object-position: 50% 35%;
 	}
 
 	.post-body {
-		font-size: 17px;
-		line-height: 1.85;
-		font-weight: 300;
-		color: var(--color-text-muted);
+		max-width: calc(62ch + 2 * var(--gutter));
+		margin-inline: auto;
+		padding: clamp(40px, 5vw, 80px) var(--gutter) var(--section);
 	}
 
-	.post-body :global(h2) {
-		font-family: var(--font-display);
-		font-weight: 400;
-		font-size: 30px;
-		color: var(--color-text);
-		margin: 40px 0 16px;
-	}
-
-	.post-body :global(p) {
-		margin: 0 0 20px;
-		text-wrap: pretty;
+	.post-body :global(p),
+	.post-body :global(ul) {
+		margin: 0 0 1.1em;
 	}
 
 	.post-body :global(ul) {
-		margin: 0 0 20px;
-		padding-left: 20px;
+		padding-left: 1.2em;
 	}
 
 	.post-body :global(li) {
-		margin-bottom: 8px;
+		margin-bottom: 0.4em;
 	}
 
-	.post-back {
-		display: inline-block;
-		margin-top: 44px;
+	.post-body :global(h2) {
+		margin: 1.6em 0 0.5em;
+		font-size: 28px;
+		line-height: 1.2;
 	}
 </style>

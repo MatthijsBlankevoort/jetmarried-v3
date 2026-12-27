@@ -1,0 +1,21 @@
+---
+import Paragraphs from './Paragraphs.astro';
+
+interface Props {
+	title: string;
+	text: string;
+}
+
+const { title, text } = Astro.props;
+---
+
+<section class="intro section split">
+	<h2 class="title-lg">{title}</h2>
+	<div class="prose"><Paragraphs text={text} /></div>
+</section>
+
+<style>
+	.intro {
+		align-items: end;
+	}
+</style>

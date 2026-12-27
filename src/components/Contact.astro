@@ -1,9 +1,9 @@
 ---
+import Paragraphs from './Paragraphs.astro';
 import { useTranslations } from '../i18n/ui';
 
 interface Props {
-	titleLine1: string;
-	titleLine2: string;
+	title: string;
 	text: string;
 	contactName: string;
 	phone: string;
@@ -12,196 +12,101 @@ interface Props {
 	priceNote: string;
 }
 
-const { titleLine1, titleLine2, text, contactName, phone, phoneHref, email, priceNote } = Astro.props;
+const { title, text, contactName, phone, phoneHref, email, priceNote } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<div id="contact" class="contact-outer">
-	<div class="contact-panel">
-		<div>
-			<div class="contact-eyebrow" data-reveal>{t('contact.eyebrow')}</div>
-			<h2 class="contact-title" data-reveal>{titleLine1}<br />{titleLine2}</h2>
-			<p class="contact-text" data-reveal>{text}</p>
-			<div class="contact-details" data-reveal>
-				<div>{contactName}</div>
-				<a href={`tel:${phoneHref}`}>{phone}</a>
-				<a href={`mailto:${email}`}>{email}</a>
-			</div>
-			<div class="contact-price" data-reveal>{priceNote}</div>
-		</div>
-		<form class="contact-form" data-reveal>
-			<label class="form-field">
-				<span class="form-label">{t('contact.name')}</span>
-				<input type="text" name="name" />
-			</label>
-			<label class="form-field">
-				<span class="form-label">{t('contact.email')}</span>
-				<input type="email" name="email" />
-			</label>
-			<label class="form-field">
-				<span class="form-label">{t('contact.message')}</span>
-				<textarea name="message" rows="4"></textarea>
-			</label>
-			<label class="form-consent">
-				<input type="checkbox" name="consent" />
-				{t('contact.consent')}
-			</label>
-			<button type="submit" class="btn form-submit">{t('contact.submit')}</button>
-		</form>
+<section id="contact" class="contact section">
+	<div class="prose">
+		<h2 class="title-md">{title}</h2>
+		<p class="lead">{priceNote}</p>
+		<Paragraphs text={text} />
+		<address>
+			{contactName}<br />
+			<a href={`mailto:${email}`}>{email}</a><br />
+			<a href={`tel:${phoneHref}`}>{phone}</a>
+		</address>
 	</div>
-</div>
+	<form>
+		<label class="form-field">
+			<span>{t('contact.name')}</span>
+			<input type="text" name="name" autocomplete="name" />
+		</label>
+		<label class="form-field">
+			<span>{t('contact.email')}</span>
+			<input type="email" name="email" autocomplete="email" />
+		</label>
+		<label class="form-field">
+			<span>{t('contact.message')}</span>
+			<textarea name="message" rows="6"></textarea>
+		</label>
+		<label class="form-consent">
+			<input type="checkbox" name="consent" />
+			{t('contact.consent')}
+		</label>
+		<button type="submit" class="btn">{t('contact.submit')}</button>
+	</form>
+</section>
 
 <style>
-	.contact-outer {
-		padding: 0 14px 14px;
-	}
-
-	.contact-panel {
-		border-radius: 44px;
-		background: var(--color-panel-2);
-		border: 1px solid var(--color-border);
-		color: var(--color-text);
-		padding: clamp(56px, 6vw, 96px) clamp(28px, 4vw, 60px);
+	.contact {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: clamp(40px, 5vw, 80px);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: clamp(40px, 7vw, 130px);
+		background: var(--color-sky);
 	}
 
-	.contact-eyebrow {
-		font-size: 12px;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: var(--color-gold);
-		margin-bottom: 22px;
-	}
-
-	.contact-title {
-		margin: 0 0 24px;
-		font-family: var(--font-display);
-		font-weight: 300;
-		font-size: clamp(38px, 4.4vw, 58px);
-		line-height: 1.02;
-	}
-
-	.contact-text {
-		margin: 0 0 38px;
-		font-size: 17px;
-		line-height: 1.85;
-		font-weight: 300;
-		color: var(--color-text-muted);
-		max-width: 44ch;
-		text-wrap: pretty;
-	}
-
-	.contact-details {
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
-		font-size: 16px;
-		font-weight: 300;
-		color: var(--color-text-muted);
-	}
-
-	.contact-price {
-		margin-top: 40px;
-		padding: 20px 24px;
-		border-radius: 22px;
-		background: var(--color-panel);
-		border: 1px solid var(--color-border);
-		font-size: 14.5px;
+	address {
+		margin-top: 1.4em;
+		font-style: normal;
 		line-height: 1.8;
-		font-weight: 300;
-		color: var(--color-text-muted);
-		max-width: 44ch;
-	}
-
-	.contact-form {
-		border-radius: 32px;
-		background: var(--color-panel);
-		border: 1px solid var(--color-border);
-		padding: clamp(28px, 3vw, 42px);
-		display: flex;
-		flex-direction: column;
-		gap: 20px;
 	}
 
 	.form-field {
 		display: block;
+		margin-bottom: 22px;
 	}
 
-	.form-label {
+	.form-field span {
 		display: block;
-		font-size: 12.5px;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		color: var(--color-text-mutedest);
-		margin-bottom: 9px;
+		margin-bottom: 6px;
+		font-weight: 600;
 	}
 
 	.form-field input,
 	.form-field textarea {
+		display: block;
 		width: 100%;
-		border-radius: 14px;
-		background: var(--color-panel-2);
-		border: 1px solid var(--color-border);
-		color: var(--color-text);
-		font-family: var(--font-body);
-		font-size: 15px;
-		padding: 14px 16px;
-		resize: vertical;
-	}
-
-	.form-field input {
-		height: 48px;
+		padding: 13px 14px;
+		border: 1px solid var(--color-ink);
+		border-radius: 0;
+		background: #fff;
+		color: inherit;
+		font: inherit;
 	}
 
 	.form-field textarea {
-		min-height: 124px;
-	}
-
-	.form-field input:focus-visible,
-	.form-field textarea:focus-visible {
-		outline: 2px solid var(--color-gold);
-		outline-offset: 1px;
-		border-color: var(--color-gold);
+		resize: vertical;
 	}
 
 	.form-consent {
 		display: flex;
 		align-items: center;
-		gap: 11px;
-		font-size: 13.5px;
-		font-weight: 300;
-		color: var(--color-text-muted);
+		gap: 12px;
+		min-height: 44px;
 	}
 
 	.form-consent input {
-		width: 17px;
-		height: 17px;
-		border-radius: 6px;
-		accent-color: var(--color-gold);
+		flex: none;
+		width: 22px;
+		height: 22px;
+		margin: 0;
+		accent-color: var(--color-ink);
 	}
 
-	.form-submit {
-		align-self: flex-start;
-		margin-top: 6px;
-		padding: 16px 38px;
-		background: var(--color-text);
-		color: var(--color-bg);
-		font-size: 14.5px;
-		letter-spacing: 0.02em;
-		border: none;
-		cursor: pointer;
-	}
-
-	.form-submit:hover {
-		background: var(--color-gold);
-		color: var(--color-bg);
-	}
-
-	@media (max-width: 780px) {
-		.contact-panel {
-			grid-template-columns: 1fr;
+	@media (max-width: 800px) {
+		.contact {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

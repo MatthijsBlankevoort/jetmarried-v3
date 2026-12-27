@@ -15,3 +15,10 @@ export const getPosts = async (locale: Locale) =>
 	(await getCollection('posts', ({ id }) => id.startsWith(`${locale}/`))).sort(
 		(a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 	);
+
+/** Splits editor text into paragraphs: a blank line starts a new one. */
+export const paragraphs = (text: string) =>
+	text
+		.split(/\n\s*\n/)
+		.map((part) => part.trim())
+		.filter(Boolean);

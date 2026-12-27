@@ -1,181 +1,96 @@
 ---
-import Photo from './Photo.astro';
-import { useTranslations } from '../i18n/ui';
-
 interface Props {
-	titleLine1: string;
-	titleLine2: string;
+	title: string;
+	subtitle?: string;
 	text: string;
-	image?: string | null;
+	cta: string;
+	image?: string;
+	imageAlt: string;
 }
 
-const { titleLine1, titleLine2, text, image } = Astro.props;
-const t = useTranslations(Astro.currentLocale);
-const [line2First, ...line2Rest] = titleLine2.split(' ');
+const { title, subtitle, text, cta, image, imageAlt } = Astro.props;
+// The title fills the width on one line, so its size follows its length.
+const size = Math.min(12.9, 206 / title.length);
 ---
 
-<div id="top" class="hero-outer">
-	<div class="hero" data-hero-scale>
-		<Photo src={image} alt="" label={t('hero.photoLabel')} class="hero-photo" data-hero-img />
-		<div class="hero-overlay"></div>
-
-		<div class="hero-content">
-			<h1 class="hero-title">
-				<span data-hero>{titleLine1}</span>
-				<span data-hero><em>{line2First}</em> {line2Rest.join(' ')}</span>
-			</h1>
-			<div class="hero-bottom-row">
-				<p class="hero-text" data-hero>{text}</p>
-				<div class="hero-buttons" data-hero>
-					<a href="#contact" class="btn btn-light">{t('hero.cta')}</a>
-					<a href="#ceremonies" class="btn btn-outline">{t('hero.ctaSecondary')}</a>
-				</div>
-			</div>
+<section class="hero" style={`--title-size: ${size.toFixed(2)}vw`}>
+	<h1>{title}</h1>
+	<div class="hero-row">
+		<div class="hero-text">
+			{subtitle && <p class="hero-subtitle">{subtitle}</p>}
+			<p>{text}</p>
+			<a class="btn" href="#contact">{cta}</a>
 		</div>
+		{image && <img src={image} alt={imageAlt} fetchpriority="high" />}
 	</div>
-</div>
+</section>
 
 <style>
-	.hero-outer {
-		padding: 14px 14px 0;
-	}
-
 	.hero {
-		position: relative;
-		height: min(96vh, 940px);
-		min-height: 660px;
-		border-radius: 44px;
-		overflow: hidden;
-		background: #e3dbcd;
+		background: var(--color-sky);
 	}
 
-	.hero :global(.hero-photo) {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background-size: cover;
-		background-position: center;
+	h1 {
+		margin-left: -0.04em;
+		padding: clamp(18px, 2vw, 40px) var(--gutter) clamp(24px, 2.6vw, 48px);
+		font-size: var(--title-size);
+		line-height: 0.95;
+		letter-spacing: -0.05em;
+		white-space: nowrap;
 	}
 
-	.hero :global(.hero-photo img) {
-		object-position: 38% center;
-	}
-
-	@media (max-width: 640px) {
-		.hero {
-			height: min(78vh, 700px);
-			min-height: 600px;
-		}
-	}
-
-	.hero-overlay {
-		position: absolute;
-		inset: 0;
-		background: linear-gradient(to top, rgba(38, 32, 25, 0.58), rgba(38, 32, 25, 0.06) 54%, rgba(38, 32, 25, 0.22));
-	}
-
-	@media (max-width: 640px) {
-		.hero-overlay {
-			background: linear-gradient(to top, rgba(28, 23, 17, 0.82) 0%, rgba(28, 23, 17, 0.5) 32%, rgba(28, 23, 17, 0.08) 58%, rgba(28, 23, 17, 0.26) 100%);
-		}
-	}
-
-	.hero-content {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-		padding: 0 clamp(28px, 5vw, 72px) clamp(40px, 6vw, 80px);
-		color: var(--color-bg);
-	}
-
-	.hero-title {
-		margin: 0;
-		font-family: var(--font-display);
-		font-weight: 300;
-		font-size: clamp(52px, 7.4vw, 104px);
-		line-height: 0.94;
-		letter-spacing: -0.015em;
-		max-width: 15ch;
-	}
-
-	.hero-title span {
-		display: block;
-	}
-
-	.hero-title em {
-		font-style: italic;
-		color: var(--color-gold-pale);
-	}
-
-	.hero-bottom-row {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 32px;
-		margin-top: 34px;
-	}
-
-	@media (max-width: 640px) {
-		.hero-bottom-row {
-			gap: 18px;
-			margin-top: 18px;
-		}
+	.hero-row {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+		gap: clamp(28px, 4vw, 72px);
+		padding-left: var(--gutter);
 	}
 
 	.hero-text {
-		margin: 0;
-		max-width: 480px;
-		font-size: 18px;
-		line-height: 1.7;
-		font-weight: 300;
-		opacity: 0.92;
-		text-wrap: pretty;
+		padding-bottom: 36px;
 	}
 
-	.hero-buttons {
-		display: flex;
-		gap: 12px;
-		align-items: center;
+	.hero-text p {
+		max-width: 44ch;
 	}
 
-	@media (max-width: 640px) {
-		.hero-buttons {
-			flex-direction: column;
-			align-items: stretch;
-			width: 100%;
-			gap: 10px;
+	.hero-text .hero-subtitle {
+		margin-bottom: 16px;
+		font-size: clamp(24px, 2vw, 34px);
+		font-weight: 600;
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+
+	img {
+		width: 100%;
+		height: clamp(440px, calc(100svh - 14vw - 130px), 62vw);
+		object-fit: cover;
+		object-position: 50% 45%;
+	}
+
+	@media (max-width: 700px) {
+		h1 {
+			padding-top: 30px;
+			font-size: 18.5vw;
+			line-height: 0.88;
+			white-space: normal;
 		}
 
-		.hero :global(.hero-buttons .btn) {
-			text-align: center;
+		.hero-row {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			padding-left: 0;
 		}
-	}
 
-	.hero :global(.btn-light) {
-		padding: 17px 34px;
-		background: var(--color-bg);
-		color: var(--color-text);
-		letter-spacing: 0.02em;
-	}
+		.hero-text {
+			padding-inline: var(--gutter);
+		}
 
-	.hero :global(.btn-light:hover) {
-		background: var(--color-gold-pale);
-		color: var(--color-text);
-	}
-
-	.hero :global(.btn-outline) {
-		padding: 17px 30px;
-		border: 1px solid rgba(255, 255, 255, 0.45);
-		color: var(--color-bg);
-	}
-
-	.hero :global(.btn-outline:hover) {
-		background: rgba(255, 255, 255, 0.14);
-		color: #fff;
+		img {
+			height: 96vw;
+			object-position: 44% 50%;
+		}
 	}
 </style>

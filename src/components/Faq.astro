@@ -1,13 +1,8 @@
 ---
 import { useTranslations } from '../i18n/ui';
 
-interface FaqItem {
-	q: string;
-	a: string;
-}
-
 interface Props {
-	faqs: FaqItem[];
+	faqs: { q: string; a: string }[];
 	phone: string;
 	phoneHref: string;
 }
@@ -16,161 +11,93 @@ const { faqs, phone, phoneHref } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<div class="faq-outer">
+<section id="vragen" class="faq section">
 	<div>
-		<h2 class="section-title faq-title" data-reveal>{t('faq.title')}</h2>
-		<p class="faq-intro" data-reveal>
-			{t('faq.intro')} <a href={`tel:${phoneHref}`} class="faq-phone">{phone}</a>
-		</p>
+		<h2 class="title-md">{t('faq.title')}</h2>
+		<p>{t('faq.intro')} <a href={`tel:${phoneHref}`}>{phone}</a></p>
 	</div>
 	<div class="faq-list">
 		{
 			faqs.map((item, i) => (
-				<div class="faq-item" class:list={{ 'faq-item-open': i === 0 }} data-faq={i} data-reveal>
-					<button type="button" class="faq-q" data-faq-q={i} aria-expanded={i === 0} aria-controls={`faq-a-${i}`}>
-						<h4>{item.q}</h4>
-						<span class="faq-icon" data-faq-icon={i} aria-hidden="true">
-							<span class="faq-icon-bar" />
-							<span class="faq-icon-bar faq-icon-bar-v" data-faq-bar={i} />
-						</span>
-					</button>
-					<div class="faq-a" id={`faq-a-${i}`} data-faq-a={i}>
-						<p>{item.a}</p>
-					</div>
-				</div>
+				<details name="faq" open={i === 0}>
+					<summary>
+						<h3>{item.q}</h3>
+					</summary>
+					<p>{item.a}</p>
+				</details>
 			))
 		}
 	</div>
-</div>
+</section>
 
 <style>
-	.faq-outer {
-		padding: clamp(60px, 7vw, 110px) clamp(24px, 4vw, 60px);
+	.faq {
 		display: grid;
-		grid-template-columns: 0.8fr 1.2fr;
-		gap: clamp(36px, 5vw, 80px);
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: clamp(28px, 6vw, 110px);
 	}
 
-	.faq-title {
-		margin: 0 0 18px;
-		font-size: clamp(34px, 3.8vw, 50px);
-		line-height: 1.05;
+	.faq a {
+		white-space: nowrap;
 	}
 
-	.faq-intro {
-		margin: 0;
-		font-size: 15.5px;
-		line-height: 1.8;
-		font-weight: 300;
-		color: var(--color-text-muted);
+	.title-md {
+		margin-bottom: 18px;
 	}
 
-	.faq-phone {
-		border-bottom: 1px solid var(--color-gold);
+	details {
+		border-top: 1px solid var(--color-ink);
 	}
 
-	.faq-list {
+	details:last-child {
+		border-bottom: 1px solid var(--color-ink);
+	}
+
+	summary {
 		display: flex;
-		flex-direction: column;
-		gap: 10px;
-	}
-
-	.faq-item {
-		border-radius: 26px;
-		background: var(--color-panel-2);
-		border: 1px solid transparent;
-		overflow: hidden;
-		transition: border-color 0.35s ease;
-	}
-
-	.faq-item-open {
-		border-color: var(--color-border-strong);
-	}
-
-	.faq-q {
-		display: grid;
-		grid-template-columns: 1fr 34px;
-		gap: 20px;
 		align-items: center;
-		width: 100%;
-		padding: 24px 28px;
-		background: none;
-		border: none;
-		font: inherit;
-		color: inherit;
-		text-align: left;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 20px 0;
 		cursor: pointer;
-		user-select: none;
+		list-style: none;
 	}
 
-	.faq-q h4 {
-		margin: 0;
-		font-size: 18px;
-		font-weight: 500;
-		letter-spacing: 0.01em;
-		text-wrap: pretty;
+	summary::-webkit-details-marker {
+		display: none;
 	}
 
-	.faq-icon {
-		position: relative;
-		width: 30px;
-		height: 30px;
-		border-radius: 50%;
-		border: 1px solid var(--color-border-soft);
-		display: block;
-		transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s ease, background 0.35s ease;
+	summary::after {
+		content: '+';
+		flex: none;
+		font-size: 30px;
+		line-height: 1;
 	}
 
-	.faq-item-open .faq-icon {
-		transform: rotate(180deg);
-		background: #f0e8da;
-		border-color: var(--color-border-strong);
+	details[open] summary::after {
+		content: '−';
 	}
 
-	.faq-icon-bar {
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		width: 11px;
-		height: 1.5px;
-		background: var(--color-text-muted);
-		transform: translate(-50%, -50%);
+	summary:hover h3 {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.25em;
 	}
 
-	.faq-icon-bar-v {
-		width: 1.5px;
-		height: 11px;
-		transition: opacity 0.3s ease;
+	h3 {
+		font-size: 21px;
+		line-height: 1.25;
+		letter-spacing: -0.01em;
 	}
 
-	.faq-item-open .faq-icon-bar-v {
-		opacity: 0;
+	details p {
+		max-width: 62ch;
+		padding-bottom: 26px;
 	}
 
-	.faq-a {
-		overflow: hidden;
-		height: 0;
-		transition: height 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-	}
-
-	.faq-item-open .faq-a {
-		height: auto;
-	}
-
-	.faq-a p {
-		margin: 0;
-		padding: 0 28px 26px;
-		font-size: 15.5px;
-		line-height: 1.8;
-		font-weight: 300;
-		color: var(--color-text-muted);
-		max-width: 60ch;
-		text-wrap: pretty;
-	}
-
-	@media (max-width: 780px) {
-		.faq-outer {
-			grid-template-columns: 1fr;
+	@media (max-width: 800px) {
+		.faq {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>
