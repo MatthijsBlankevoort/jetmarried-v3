@@ -7,13 +7,12 @@ interface Props {
 const { title, steps } = Astro.props;
 ---
 
-{/* Wide screens: the steps climb from the first coffee, low on the left, to the "yes", high on the right. */}
 <section id="werkwijze" class="steps" style={`--count: ${steps.length}`}>
 	<h2 class="title-md">{title}</h2>
 	<ol>
 		{
-			steps.map((step, i) => (
-				<li style={`--up: ${steps.length - 1 - i}`}>
+			steps.map((step) => (
+				<li>
 					<h3 class="title-sm">{step.title}</h3>
 					<p>{step.text}</p>
 					{step.tag && <p class="tag">{step.tag}</p>}
@@ -25,62 +24,67 @@ const { title, steps } = Astro.props;
 
 <style>
 	.steps {
-		scroll-margin-top: 80px;
 		padding: 0 var(--edge) var(--section);
+		scroll-margin-top: 80px;
 	}
 
 	ol {
 		display: grid;
-		gap: 40px;
-		margin: 44px 0 0;
+		grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+		margin: clamp(32px, 4vw, 64px) 0 0;
 		padding: 0;
 		list-style: none;
+		counter-reset: step;
+	}
+
+	/* One line runs through all steps. Title, text and tag share their rows. */
+	li {
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		padding: 20px clamp(20px, 3vw, 52px) 0 0;
+		border-top: 1px solid var(--color-ink);
+		counter-increment: step;
+	}
+
+	li::before {
+		content: counter(step);
+		font: var(--text-title) / 1 var(--font-display);
 	}
 
 	h3 {
-		margin-bottom: 12px;
+		margin: clamp(24px, 3vw, 48px) 0 12px;
 	}
 
 	.tag {
-		margin-top: 8px;
+		margin-top: 12px;
 		color: var(--color-muted);
 		font-size: 16px;
 	}
 
 	@media (max-width: 820px) {
-		li {
-			max-width: 30em;
-			margin-left: calc((var(--count) - 1 - var(--up)) * 14vw / (var(--count) - 1));
-		}
-	}
-
-	@media (min-width: 821px) {
-		.steps {
-			display: grid;
-		}
-
-		h2,
 		ol {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		li {
+			grid-row: auto;
+			grid-template-rows: none;
+			grid-template-columns: 44px minmax(0, 1fr);
+			padding: 20px 0 28px;
+		}
+
+		li > * {
+			grid-column: 2;
+		}
+
+		li::before {
 			grid-area: 1 / 1;
-		}
-
-		/* The title fills the corner that the climbing steps leave free. */
-		h2 {
-			max-width: 46%;
-		}
-
-		ol {
-			grid-template-columns: repeat(var(--count), minmax(0, 1fr));
-			gap: clamp(28px, 3.4vw, 60px);
-			margin: 0;
-		}
-
-		li {
-			padding-top: calc(var(--up) * min(9vw, 150px));
+			line-height: 1.18;
 		}
 
 		h3 {
-			font-size: clamp(27px, 2.7vw, 46px);
+			margin-top: 0;
 		}
 	}
 </style>
