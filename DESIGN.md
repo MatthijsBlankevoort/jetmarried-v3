@@ -35,7 +35,7 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 
 | Token | Use |
 | --- | --- |
-| `--text-statement` | the large sentences and the names of the steps |
+| `--text-statement` | the large sentences |
 | `--text-section` | section headings |
 | `--text-title` | titles inside a section |
 | `--text-letter` | Mariëtte's own words and the first paragraph of a story |
@@ -52,7 +52,6 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 - **Opening** (`Hero.astro`, `veil.ts`): approved, leave it as it is.
 - **Ceremonies** (`Services.astro`): the photo stays on the right while the texts pass on the left; the next photo rises through the previous one. This is the only scroll effect below the opening.
 - **Mariëtte** (`About.astro`): her portrait dissolves on all sides, her name lies over its lower edge, her words are set as a letter.
-- **Steps** (`Werkwijze.astro`): set like a printed wedding programme, names against one central axis, closed by the button to the form.
 - **Texel** (`Planning.astro`): a full-width photo that dissolves at the top and bottom.
 - **Messages**: a line, the names, then the words, in equal columns.
 - **Blog** (`BlogCard.astro`): photo, date, title, excerpt, in equal columns with shared rows.

@@ -115,26 +115,6 @@ const homeFields: TinaField[] = [
 	},
 	{
 		type: 'object',
-		name: 'werkwijze',
-		label: 'Zo werkt het',
-		fields: [
-			{ type: 'string', name: 'title', label: 'Titel' },
-			{
-				type: 'object',
-				name: 'steps',
-				label: 'Stappen',
-				list: true,
-				ui: { itemProps: (item) => ({ label: item?.title }) },
-				fields: [
-					{ type: 'string', name: 'title', label: 'Titel' },
-					{ type: 'string', name: 'text', label: 'Tekst', ui: { component: 'textarea' } },
-					{ type: 'string', name: 'tag', label: 'Label' },
-				],
-			},
-		],
-	},
-	{
-		type: 'object',
 		name: 'planning',
 		label: 'Meedenken over locatie',
 		fields: [

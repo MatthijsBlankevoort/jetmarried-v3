@@ -77,10 +77,6 @@ const home = defineCollection({
 		}),
 		services: z.array(service),
 		moreServices: z.array(service.pick({ id: true, label: true, title: true, text: true, image: true, imageAlt: true })),
-		werkwijze: z.object({
-			title: z.string(),
-			steps: z.array(z.object({ title: z.string(), text: z.string(), tag: z.string().optional() })),
-		}),
 		planning: z.object({ title: z.string(), text: z.string(), ...photo }),
 		testimonials: z.array(z.object({ quote: z.string(), author: z.string() })),
 		faq: z.array(z.object({ q: z.string(), a: z.string() })),
