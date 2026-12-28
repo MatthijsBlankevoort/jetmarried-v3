@@ -36,7 +36,7 @@ const ceremonies = [...home.services, ...home.moreServices];
 		<Intro {...home.intro} />
 		<Services services={ceremonies} />
 		<About {...home.about} />
-		<Werkwijze {...home.werkwijze} />
+		<Werkwijze {...home.werkwijze} cta={home.hero.cta} />
 		<Planning {...home.planning} />
 		<Testimonials testimonials={home.testimonials} />
 		<Faq faqs={home.faq} phone={settings.phone} phoneHref={settings.phoneHref} />

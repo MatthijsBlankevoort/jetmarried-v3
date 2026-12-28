@@ -22,3 +22,6 @@ export const paragraphs = (text: string) =>
 		.split(/\n\s*\n/)
 		.map((part) => part.trim())
 		.filter(Boolean);
+
+/** Keeps the euro sign and its amount on one line. */
+export const keepAmounts = (text: string) => text.replace(/€\s+(?=\d)/g, '€\u00a0');

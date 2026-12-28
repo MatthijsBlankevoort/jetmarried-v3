@@ -111,6 +111,32 @@ const links = nav.map(({ label, href }) => ({ label, href: href.startsWith('#') 
 		color: var(--color-on-photo);
 	}
 
+	/* The logo lies on the veil while the menu lies on the photo. */
+	.is-light .logo:focus-visible {
+		outline-color: var(--color-ink);
+	}
+
+	.is-logo-light .logo:focus-visible {
+		outline-color: currentColor;
+	}
+
+	/* The veil hangs over the start of the menu: a soft shade keeps the first links readable. */
+	.is-overlay::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0 0 -48px 36%;
+		background: linear-gradient(270deg, var(--color-photo-shade) 88%, transparent);
+		mask-image: linear-gradient(var(--color-ink) 35%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.3s;
+	}
+
+	.is-overlay.is-light::before {
+		opacity: 1;
+	}
+
 	.is-logo-light:not(.is-open) .logo img {
 		opacity: 0;
 	}
@@ -149,7 +175,11 @@ const links = nav.map(({ label, href }) => ({ label, href: href.startsWith('#') 
 		cursor: pointer;
 	}
 
-	@media (max-width: 1080px) {
+	@media (max-width: 1240px) {
+		.is-overlay::before {
+			display: none;
+		}
+
 		.menu {
 			display: block;
 		}

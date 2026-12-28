@@ -1,5 +1,6 @@
 ---
 import { useTranslations } from '../i18n/ui';
+import { keepAmounts } from '../lib/content';
 
 interface Props {
 	faqs: { q: string; a: string }[];
@@ -23,7 +24,7 @@ const t = useTranslations(Astro.currentLocale);
 					<summary>
 						<h3 class="title-sm">{item.q}</h3>
 					</summary>
-					<p>{item.a}</p>
+					<p>{keepAmounts(item.a)}</p>
 				</details>
 			))
 		}
@@ -48,6 +49,7 @@ const t = useTranslations(Astro.currentLocale);
 	}
 
 	.head a {
+		padding: 12px 0;
 		white-space: nowrap;
 	}
 

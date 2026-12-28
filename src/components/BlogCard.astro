@@ -7,17 +7,19 @@ interface Props {
 	excerpt: string;
 	date: Date;
 	cover?: string;
+	/** Heading level: h3 under a section title. */
+	heading?: 'h2' | 'h3';
 }
 
-const { slug, title, excerpt, date, cover } = Astro.props;
+const { slug, title, excerpt, date, cover, heading: Heading = 'h2' } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 ---
 
-{/* Four rows, shared with the neighbours through the grid of the blog page. */}
+{/* Four rows, shared with the neighbours through the grid they stand in. */}
 <article>
 	{cover ? <img src={cover} alt="" loading="lazy" /> : <span />}
 	<p class="date"><time datetime={date.toISOString()}>{formatDate(date, locale)}</time></p>
-	<h2 class="title-sm"><a href={localePath(locale, `/blog/${slug}/`)}>{title}</a></h2>
+	<Heading class="title-sm"><a href={localePath(locale, `/blog/${slug}/`)}>{title}</a></Heading>
 	<p>{excerpt}</p>
 </article>
 
@@ -43,7 +45,7 @@ const locale = toLocale(Astro.currentLocale);
 		font-size: 17px;
 	}
 
-	h2 {
+	.title-sm {
 		margin: 10px 0 12px;
 	}
 

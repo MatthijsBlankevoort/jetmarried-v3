@@ -2,9 +2,11 @@
 interface Props {
 	title: string;
 	steps: { title: string; text: string; tag?: string }[];
+	/** Text of the button to the contact form. */
+	cta: string;
 }
 
-const { title, steps } = Astro.props;
+const { title, steps, cta } = Astro.props;
 ---
 
 {/* Set like the printed programme of a wedding: names against one axis, the words on the other side of it. */}
@@ -23,6 +25,7 @@ const { title, steps } = Astro.props;
 			))
 		}
 	</ol>
+	<a class="btn" href="#contact">{cta}</a>
 </section>
 
 <style>
@@ -67,9 +70,19 @@ const { title, steps } = Astro.props;
 		color: var(--color-muted);
 	}
 
+	.btn {
+		display: block;
+		width: fit-content;
+		margin: clamp(52px, 6vw, 104px) auto 0;
+	}
+
 	@media (max-width: 820px) {
 		h2 {
 			text-align: left;
+		}
+
+		.btn {
+			margin-left: 0;
 		}
 
 		li {

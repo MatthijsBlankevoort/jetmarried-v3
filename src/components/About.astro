@@ -38,10 +38,16 @@ const locale = toLocale(Astro.currentLocale);
 		padding: var(--section-wide) var(--edge);
 	}
 
+	/* The fixed shape keeps its place before the photo loads, so links to the sections below land right. */
 	img {
 		grid-column: 8 / 11;
 		width: 100%;
-		height: auto;
+		aspect-ratio: 5 / 7;
+		object-fit: cover;
+		mask-image:
+			linear-gradient(transparent, var(--color-ink) 9% 66%, transparent),
+			linear-gradient(90deg, transparent, var(--color-ink) 18% 82%, transparent);
+		mask-composite: intersect;
 	}
 
 	/* The name lies over the lower edge of the portrait, like a signature. */

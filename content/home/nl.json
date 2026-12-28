@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Trouwen op Texel",
-    "subtitle": "...of een andere unieke locatie",
+    "subtitle": "…of een andere unieke locatie",
     "text": "Een onvergetelijke huwelijksceremonie op een prachtige locatie. Een bevestiging van wat jullie voor elkaar voelen. Ja, ik wil daaraan graag een bijdrage leveren!",
     "cta": "Vraag een offerte aan",
     "image": "/uploads/landing.webp",
@@ -9,13 +9,13 @@
   },
   "intro": {
     "title": "Samen maken we er een moment van dat écht bij jullie past!",
-    "text": "De ceremonie is misschien wel het meest waardevolle moment van jullie trouwdag. Hét begin van een nieuw hoofdstuk samen!\n\nZo'n moment moet voelen als een warme jas: vertrouwd, persoonlijk en helemaal passend bij wie jullie zijn. Daarom leer ik jullie vooraf graag goed kennen. Alle informatie die ik ontvang, verbind ik met een stukje van mijn eigen creativiteit. Zo ontstaat een persoonlijke speech die raakt, laat glimlachen en nog jarenlang mooie herinneringen oproept!"
+    "text": "De ceremonie is misschien wel het meest waardevolle moment van jullie trouwdag. Hét begin van een nieuw hoofdstuk samen!\n\nZo’n moment moet voelen als een warme jas: vertrouwd, persoonlijk en helemaal passend bij wie jullie zijn. Daarom leer ik jullie vooraf graag goed kennen. Alle informatie die ik ontvang, verbind ik met een stukje van mijn eigen creativiteit. Zo ontstaat een persoonlijke speech die raakt, laat glimlachen en nog jarenlang mooie herinneringen oproept!"
   },
   "about": {
     "title": "Mariëtte Boot",
-    "text": "Ik ben al 30 jaar getrouwd met Ron en trotse moeder van Matthijs, Jesse en Nino. Ook heb ik inmiddels drie lieve schoondochters! Ik woon op het mooie eiland Texel. Mijn lijfspreuk is 'geniet vandaag'. Ik sport graag en word blij van op reis gaan of het leven vieren met een wijntje en lekker eten!",
+    "text": "Ik ben al 30 jaar getrouwd met Ron en trotse moeder van Matthijs, Jesse en Nino. Ook heb ik inmiddels drie lieve schoondochters! Ik woon op het mooie eiland Texel. Mijn lijfspreuk is ‘geniet vandaag’. Ik sport graag en word blij van op reis gaan of het leven vieren met een wijntje en lekker eten!",
     "blogText": "Soms komen er dingen op je pad. Wil je weten hoe dat bij mij ging? Lees dit in mijn blog",
-    "blogLinkLabel": "'ja, ik wil'",
+    "blogLinkLabel": "‘ja, ik wil’",
     "blogSlug": "ja-ik-wil",
     "portrait": "/uploads/profielfoto.webp",
     "portraitAlt": "Portret van Mariëtte Boot"
@@ -25,8 +25,8 @@
       "id": "wettelijk",
       "label": "Wettelijk huwelijk",
       "title": "Een wettelijk huwelijk? Neem je eigen trouwambtenaar mee!",
-      "lead": "Willen jullie elkaar het jawoord geven met een 'trouwvrouw' die écht bij jullie past?",
-      "text": "Iemand met wie het klikt en de tijd neemt. Iemand die begrijpt wat jullie samen zo bijzonder maakt?\n\nIk mag als zelfstandig trouwambtenaar een wettelijk huwelijk of partnerschap voltrekken, op Texel en in alle overige Nederlandse gemeenten die 'BABS voor 1 dag' toestaan.",
+      "lead": "Willen jullie elkaar het jawoord geven met een ‘trouwvrouw’ die écht bij jullie past?",
+      "text": "Iemand met wie het klikt en de tijd neemt. Iemand die begrijpt wat jullie samen zo bijzonder maakt?\n\nIk mag als zelfstandig trouwambtenaar een wettelijk huwelijk of partnerschap voltrekken, op Texel en in alle overige Nederlandse gemeenten die ‘BABS voor 1 dag’ toestaan.",
       "note": "Kiezen jullie voor deze optie, dan zullen jullie, naast de gemeentelijke leges, ook van mij een rekening ontvangen. Ik ben beëdigd als buitengewoon ambtenaar van de burgerlijke stand (BABS) en benoemd bij de gemeente Den Helder.",
       "cta": "Wettelijk trouwen",
       "image": "/uploads/signeren-strand.webp",
@@ -37,7 +37,7 @@
       "label": "Ceremonieel huwelijk",
       "title": "Een ceremonieel huwelijk? Jullie liefde, jullie keuzes!",
       "lead": "Trouwen op een bijzondere locatie? Het ja-woord geven op een manier die helemaal bij jullie past?",
-      "text": "Of dat nu heel intiem met z'n tweeën is, in kleine kring of met een groot gezelschap. Tijdens een ceremonieel huwelijk bepalen jullie dat allemaal zelf!",
+      "text": "Of dat nu heel intiem met z’n tweeën is, in kleine kring of met een groot gezelschap. Tijdens een ceremonieel huwelijk bepalen jullie dat allemaal zelf!",
       "note": "Het wettelijke huwelijk is dan al bij de (eigen) gemeente geregeld. Vaak wordt er gekozen voor een korte, eenvoudige ceremonie.",
       "cta": "Ceremonieel trouwen",
       "image": "/uploads/jetmarried-garden.webp",
@@ -49,7 +49,7 @@
       "id": "herbevestiging",
       "label": "Herbevestiging",
       "title": "Herbevestiging van een huwelijk",
-      "text": "Een mooi cadeau bij een jubileum!\n\nLang geleden getrouwd, veel meegemaakt en nog steeds heel gelukkig samen? Beleef dat moment nogmaals, maar dit keer met kinderen en kleinkinderen...",
+      "text": "Een mooi cadeau bij een jubileum!\n\nLang geleden getrouwd, veel meegemaakt en nog steeds heel gelukkig samen? Beleef dat moment nogmaals, maar dit keer met kinderen en kleinkinderen…",
       "image": "/uploads/herbevestiging-kerk.webp",
       "imageAlt": "Een bruid en Mariëtte lachen samen tijdens een ceremonie in een kerkje, de bruidegom kijkt toe"
     },
@@ -118,7 +118,7 @@
     },
     {
       "q": "Kunnen we je meenemen naar onze eigen gemeente?",
-      "a": "Ja. Bijna alle Nederlandse gemeenten kennen de regeling 'BABS voor één dag'. Ik regel de beëdiging; naast de gemeentelijke leges ontvangen jullie ook mijn factuur."
+      "a": "Ja. Bijna alle Nederlandse gemeenten kennen de regeling ‘BABS voor één dag’. Ik regel de beëdiging; naast de gemeentelijke leges ontvangen jullie ook mijn factuur."
     },
     {
       "q": "In welke talen spreek je?",

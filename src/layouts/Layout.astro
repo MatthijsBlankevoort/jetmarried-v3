@@ -146,6 +146,11 @@ const alternates = locales.map((l) => ({
 		outline-offset: 4px;
 	}
 
+	/* Their own text colour is the colour of the page. */
+	.btn:focus-visible {
+		outline-color: var(--color-ink);
+	}
+
 	::selection {
 		background: var(--color-gold);
 		color: var(--color-ink);

@@ -1,6 +1,7 @@
 ---
 import Paragraphs from './Paragraphs.astro';
 import { useTranslations } from '../i18n/ui';
+import { keepAmounts } from '../lib/content';
 
 interface Props {
 	title: string;
@@ -40,11 +41,11 @@ const t = useTranslations(Astro.currentLocale);
 	<div class="prose">
 		<Paragraphs text={text} />
 		<address>
-			{contactName}<br />
-			<a href={`mailto:${email}`}>{email}</a><br />
+			{contactName}
+			<a href={`mailto:${email}`}>{email}</a>
 			<a href={`tel:${phoneHref}`}>{phone}</a>
 		</address>
-		<p class="note">{priceNote}</p>
+		<p>{keepAmounts(priceNote)}</p>
 	</div>
 </section>
 
@@ -66,6 +67,13 @@ const t = useTranslations(Astro.currentLocale);
 		font: var(--text-title) / 1.5 var(--font-display);
 		letter-spacing: -0.02em;
 		overflow-wrap: anywhere;
+	}
+
+	address a {
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+		padding: 4px 0;
 	}
 
 	.form-field {
