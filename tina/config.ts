@@ -2,7 +2,7 @@ import { defineConfig } from 'tinacms';
 import type { Collection, TinaField } from 'tinacms';
 import { Translations } from './fields/Translations';
 
-const branch = process.env.TINA_BRANCH || process.env.HEAD || process.env.VERCEL_GIT_COMMIT_REF || 'master';
+const branch = process.env.TINA_BRANCH || process.env.CF_PAGES_BRANCH || process.env.HEAD || process.env.VERCEL_GIT_COMMIT_REF || 'master';
 
 /**
  * Tina has no built-in i18n. Every content type is one collection, with the
