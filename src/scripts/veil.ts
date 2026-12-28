@@ -239,7 +239,10 @@ if (canvas && opening && copy && draw) {
 		const fabric = shown.length > 0 && { top: shown[0].top, bottom: shown[shown.length - 1].bottom };
 		const visible = bottom > -2 || Boolean(fabric);
 		canvas.style.visibility = visible ? '' : 'hidden';
-		if (!visible) return;
+		if (!visible) {
+			header?.classList.remove('is-light', 'is-logo-light');
+			return;
+		}
 
 		start ??= time;
 		const wanted = clamp(window.scrollY / (opening.offsetHeight - window.innerHeight));

@@ -133,7 +133,7 @@ const links = nav.map(({ label, href }) => ({ label, href: href.startsWith('#') 
 		transition: opacity 0.3s;
 	}
 
-	.is-overlay.is-light::before {
+	.is-overlay.is-light:not(.is-hidden, .is-solid)::before {
 		opacity: 1;
 	}
 
