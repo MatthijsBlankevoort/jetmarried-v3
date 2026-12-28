@@ -10,72 +10,56 @@ const { testimonials } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 ---
 
-{
-	/*
-	 * The quotes pass by sideways while the page stands still, on the fabric of the veil (data-fabric).
-	 * Narrow screens and reduced motion: a row you swipe.
-	 */
-}
+{/* All messages at once, on the fabric. Long messages are set smaller, so short ones carry the page. */}
 {
 	testimonials.length > 0 && (
-		<section id="verhalen" class="stories" data-scroll="pin" data-fabric data-stories>
-			<div class="stage">
-				<h2 class="title-sm">{t('testimonials.title')}</h2>
-				<div class="track" tabindex="0" role="group" aria-label={t('testimonials.title')} data-track>
-					{testimonials.map((story) => (
-						<figure class:list={{ long: story.quote.length > 260 }}>
-							<blockquote>
-								<Paragraphs text={story.quote} />
-							</blockquote>
-							<figcaption>{story.author}</figcaption>
-						</figure>
-					))}
-				</div>
-			</div>
+		<section id="verhalen" class="stories" data-fabric>
+			<h2 class="title-md">{t('testimonials.title')}</h2>
+			{testimonials.map((story) => (
+				<figure class:list={{ long: story.quote.length > 260 }}>
+					<blockquote>
+						<Paragraphs text={story.quote} />
+					</blockquote>
+					<figcaption>{story.author}</figcaption>
+				</figure>
+			))}
 		</section>
 	)
 }
 
 <style>
-	.stage {
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: clamp(30px, 7vh, 80px);
-		min-height: 88vh;
-		padding: 70px 0;
+	.stories {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		row-gap: clamp(56px, 6vw, 110px);
+		align-items: start;
+		padding: var(--section) var(--edge) var(--section-wide);
 	}
 
 	h2 {
-		padding: 0 var(--gutter);
-	}
-
-	.track {
-		display: flex;
-		align-items: flex-start;
-		gap: clamp(40px, 9vw, 180px);
-		width: 100%;
-		padding: 0 var(--gutter);
-		overflow-x: auto;
-		scroll-snap-type: x proximity;
-		scroll-padding: var(--gutter);
+		grid-column: 1 / -1;
 	}
 
 	figure {
-		flex: none;
-		width: min(78vw, 15em);
+		grid-column: 1 / 8;
 		margin: 0;
-		font: clamp(29px, 4.5vw, 84px) / 1.1 var(--font-display);
-		letter-spacing: -0.035em;
-		scroll-snap-align: start;
+		font: clamp(25px, 2.7vw, 46px) / 1.22 var(--font-display);
+		letter-spacing: -0.025em;
 	}
 
-	/* A long message keeps the height of its neighbours by getting smaller. */
-	figure.long {
-		width: min(78vw, 23em);
-		font-size: clamp(22px, 2.75vw, 52px);
-		line-height: 1.2;
-		letter-spacing: -0.025em;
+	figure:nth-of-type(even) {
+		grid-column: 8 / 13;
+		margin-top: clamp(0px, 7vw, 130px);
+	}
+
+	figure:nth-of-type(4n + 3) {
+		grid-column: 2 / 7;
+	}
+
+	.long {
+		font-size: var(--text-letter);
+		line-height: 1.36;
+		letter-spacing: -0.015em;
 	}
 
 	blockquote {
@@ -83,50 +67,29 @@ const t = useTranslations(Astro.currentLocale);
 	}
 
 	blockquote :global(p + p) {
-		margin-top: 0.45em;
+		margin-top: 0.5em;
+	}
+
+	figure:nth-of-type(odd) blockquote {
+		margin-right: 6%;
 	}
 
 	figcaption {
-		margin-top: 28px;
+		margin-top: 20px;
 		color: var(--color-muted);
-		font: 18px/1.5 'Hanken Grotesk', system-ui, sans-serif;
+		font: 17px/1.5 var(--font-body);
 		letter-spacing: 0;
 	}
 
-	@media (min-width: 821px) {
-		:global(.has-motion) .stories {
-			height: calc(100vh + var(--travel, 200vw));
+	@media (max-width: 820px) {
+		figure,
+		figure:nth-of-type(n) {
+			grid-column: 1 / -1;
+			margin-top: 0;
 		}
 
-		:global(.has-motion) .stage {
-			position: sticky;
-			top: 0;
-			height: 100vh;
-			overflow: hidden;
-		}
-
-		:global(.has-motion) .track {
-			width: max-content;
-			overflow: visible;
-			transform: translateX(calc(var(--p, 0) * var(--travel, 0px) * -1));
+		figure:nth-of-type(even) {
+			margin-left: 9vw;
 		}
 	}
 </style>
-
-<script>
-	const section = document.querySelector<HTMLElement>('[data-stories]');
-	const track = section?.querySelector<HTMLElement>('[data-track]');
-
-	if (section && track) {
-		const pinned = window.matchMedia('(min-width: 821px)');
-		const measure = () => {
-			const moves = pinned.matches && document.documentElement.classList.contains('has-motion');
-			// Pinned, the row moves with the page, so it needs no focus of its own to scroll.
-			if (moves) track.removeAttribute('tabindex');
-			else track.tabIndex = 0;
-			section.style.setProperty('--travel', `${Math.max(0, track.scrollWidth - window.innerWidth)}px`);
-		};
-		new ResizeObserver(measure).observe(track);
-		window.addEventListener('resize', measure);
-	}
-</script>

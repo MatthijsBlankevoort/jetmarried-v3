@@ -47,26 +47,37 @@ const alternates = locales.map((l) => ({
 	</head>
 	<body>
 		<slot />
-		<script>
-			import '../scripts/scroll';
-		</script>
 	</body>
 </html>
 
 <style is:global>
+	/* Hallmark · redesign: full · theme: brand (champagne, Tenor Sans, the veil) · idea: "the page is one length of veil: photos dissolve into it, words stand on it" · copy: verbatim · one scroll pattern: the ceremonies */
 	:root {
 		/* Must equal GROUND in src/scripts/veil.ts: the fabric turns into this colour. */
 		--color-champagne: #f7efe2;
+		--color-champagne-veil: rgb(247 239 226 / 97%);
 		--color-champagne-deep: #ead9bb;
 		--color-ink: #1d1812;
 		--color-muted: #5c5142;
 		--color-line: rgb(29 24 18 / 22%);
 		/* From the logo. A fill under dark text or a small mark, never a text colour. */
 		--color-gold: #cba35c;
+		/* On the opening photo only. */
+		--color-on-photo: #fffdf9;
+		--color-photo-shade: rgb(24 17 8 / 50%);
 
 		--font-display: 'Tenor Sans', Optima, sans-serif;
+		--font-body: 'Hanken Grotesk', system-ui, sans-serif;
+		--text-statement: clamp(42px, 6vw, 104px);
+		--text-section: clamp(36px, 4.4vw, 76px);
+		--text-title: clamp(25px, 2.1vw, 36px);
+		--text-letter: clamp(23px, 2vw, 34px);
+
 		--gutter: max(3.4vw, 20px);
-		--section: clamp(80px, 9vw, 170px);
+		/* Below the opening: the same line as --gutter, until the page stops growing at 1680px. */
+		--edge: max(var(--gutter), (100vw - 1680px) / 2);
+		--section: clamp(88px, 10vw, 176px);
+		--section-wide: clamp(104px, 14vw, 240px);
 		--header: 92px;
 	}
 
@@ -78,6 +89,7 @@ const alternates = locales.map((l) => ({
 	}
 
 	html {
+		overflow-x: clip;
 		scroll-padding-top: 40px;
 	}
 
@@ -91,7 +103,7 @@ const alternates = locales.map((l) => ({
 		margin: 0;
 		background: var(--color-champagne);
 		color: var(--color-ink);
-		font: 18px/1.6 'Hanken Grotesk', system-ui, sans-serif;
+		font: 18px/1.6 var(--font-body);
 		overflow-x: clip;
 		-webkit-font-smoothing: antialiased;
 	}
@@ -157,15 +169,17 @@ const alternates = locales.map((l) => ({
 	}
 
 	.title-lg {
-		font-size: clamp(42px, 5.4vw, 104px);
+		font-size: var(--text-statement);
+		line-height: 1.02;
+		letter-spacing: -0.04em;
 	}
 
 	.title-md {
-		font-size: clamp(36px, 4.2vw, 76px);
+		font-size: var(--text-section);
 	}
 
 	.title-sm {
-		font-size: clamp(25px, 2.1vw, 36px);
+		font-size: var(--text-title);
 		line-height: 1.18;
 		letter-spacing: -0.02em;
 	}
@@ -235,6 +249,10 @@ const alternates = locales.map((l) => ({
 
 	.btn:hover::before {
 		transform: none;
+	}
+
+	.btn:active {
+		transform: translateY(1px);
 	}
 
 	.prose > .btn {
