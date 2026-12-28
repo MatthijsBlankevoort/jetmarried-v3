@@ -6,50 +6,60 @@ interface Props {
 	title: string;
 	excerpt: string;
 	date: Date;
-	/** Leave out for the text-only version on the homepage. */
 	cover?: string;
-	heading?: 'h2' | 'h3';
 }
 
-const { slug, title, excerpt, date, cover, heading: Heading = 'h2' } = Astro.props;
+const { slug, title, excerpt, date, cover } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
 ---
 
+{/* Four rows, shared with the neighbours through the grid of the blog page. */}
 <article>
-	<a href={localePath(locale, `/blog/${slug}/`)}>
-		{cover && <img src={cover} alt="" loading="lazy" />}
-		<Heading class="title-sm">{title}</Heading>
-	</a>
-	<p>{excerpt}</p>
+	{cover ? <img src={cover} alt="" loading="lazy" /> : <span />}
 	<p class="date"><time datetime={date.toISOString()}>{formatDate(date, locale)}</time></p>
+	<h2 class="title-sm"><a href={localePath(locale, `/blog/${slug}/`)}>{title}</a></h2>
+	<p>{excerpt}</p>
 </article>
 
 <style>
-	a {
-		display: block;
-		text-decoration: none;
+	article {
+		position: relative;
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		margin-bottom: clamp(48px, 5vw, 88px);
 	}
 
-	a:hover .title-sm {
-		text-decoration: underline;
-		text-decoration-thickness: 1px;
-		text-underline-offset: 0.2em;
-	}
-
+	/* Dissolves into the page at the bottom, like the photos on the homepage. */
 	img {
 		width: 100%;
-		aspect-ratio: 4 / 3;
+		aspect-ratio: 4 / 5;
 		object-fit: cover;
-		margin-bottom: 20px;
-	}
-
-	.title-sm {
-		margin-bottom: 12px;
+		mask-image: linear-gradient(var(--color-ink) 62%, transparent);
 	}
 
 	.date {
-		margin-top: 12px;
 		color: var(--color-muted);
-		font-size: 16px;
+		font-size: 17px;
+	}
+
+	h2 {
+		margin: 10px 0 12px;
+	}
+
+	a {
+		text-decoration-color: transparent;
+		transition: text-decoration-color 0.3s;
+	}
+
+	/* The photo is part of the link. */
+	a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	a:hover {
+		text-decoration-color: currentColor;
 	}
 </style>

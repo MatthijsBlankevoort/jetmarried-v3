@@ -35,6 +35,9 @@ const alternates = locales.map((l) => ({
 		{alternates.map((alt) => <link rel="alternate" hreflang={localeTag[alt.locale]} href={alt.href} />)}
 		<link rel="alternate" hreflang="x-default" href={alternates[0].href} />
 
+		<script is:inline>
+			if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-motion');
+		</script>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
@@ -48,7 +51,7 @@ const alternates = locales.map((l) => ({
 </html>
 
 <style is:global>
-	/* Hallmark · redesign: full · theme: brand (champagne, Tenor Sans, the veil) · idea: "the page is one length of veil: photos dissolve into it, words stand on it" · copy: verbatim · no scroll effects below the opening */
+	/* Hallmark · redesign: full · theme: brand (champagne, Tenor Sans, the veil) · idea: "the page is one length of veil: photos dissolve into it, words stand on it" · copy: verbatim · one scroll pattern: the ceremonies */
 	:root {
 		/* Must equal GROUND in src/scripts/veil.ts: the fabric turns into this colour. */
 		--color-champagne: #f7efe2;

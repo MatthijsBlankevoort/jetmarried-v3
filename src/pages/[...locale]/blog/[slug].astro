@@ -33,13 +33,13 @@ const dateLabel = formatDate(post.data.date, locale);
 	<main>
 		<article>
 			<div class="post-head">
+				<p class="date"><time datetime={post.data.date.toISOString()}>{dateLabel}</time></p>
 				<h1 class="title-lg">{post.data.title}</h1>
-				<p><time datetime={post.data.date.toISOString()}>{dateLabel}</time></p>
 			</div>
-			{post.data.cover && <img src={post.data.cover} alt="" />}
+			{post.data.cover && <img src={post.data.cover} alt="" fetchpriority="high" />}
 			<div class="post-body">
 				<Content />
-				<p><a href={localePath(locale, '/blog/')}>{t('blog.back')}</a></p>
+				<p class="back"><a href={localePath(locale, '/blog/')}>{t('blog.back')}</a></p>
 			</div>
 		</article>
 	</main>
@@ -48,30 +48,47 @@ const dateLabel = formatDate(post.data.date, locale);
 
 <style>
 	.post-head {
-		padding: calc(var(--header) + clamp(36px, 5vw, 90px)) var(--gutter) clamp(36px, 4vw, 70px);
+		padding: calc(var(--header) + clamp(36px, 5vw, 90px)) var(--edge) 0;
 	}
 
-	.post-head h1 {
-		max-width: 20ch;
-		margin-bottom: 18px;
+	.date {
+		margin-bottom: 16px;
+		color: var(--color-muted);
 	}
 
+	h1 {
+		position: relative;
+		z-index: 1;
+		max-width: 18ch;
+	}
+
+	/* The photo rises under the title and dissolves into the page on both sides. */
 	img {
 		width: 100%;
-		height: clamp(300px, 52vw, 760px);
+		height: clamp(320px, 54vw, 860px);
+		margin-top: -2vw;
 		object-fit: cover;
-		object-position: 50% 35%;
+		object-position: 50% 30%;
+		mask-image: linear-gradient(transparent, var(--color-ink) 24%, var(--color-ink) 66%, transparent);
 	}
 
 	.post-body {
 		max-width: calc(62ch + 2 * var(--gutter));
 		margin-inline: auto;
-		padding: clamp(40px, 5vw, 80px) var(--gutter) var(--section);
+		padding: clamp(28px, 3vw, 56px) var(--gutter) var(--section);
+		font-size: clamp(18px, 1.3vw, 21px);
 	}
 
 	.post-body :global(p),
 	.post-body :global(ul) {
 		margin: 0 0 1.1em;
+	}
+
+	/* The opening paragraph is set as a letter, like Mariëtte's own words on the homepage. */
+	.post-body > :global(p:first-child) {
+		margin-bottom: 1.2em;
+		font: var(--text-letter) / 1.4 var(--font-display);
+		letter-spacing: -0.015em;
 	}
 
 	.post-body :global(ul) {
@@ -84,7 +101,11 @@ const dateLabel = formatDate(post.data.date, locale);
 
 	.post-body :global(h2) {
 		margin: 1.6em 0 0.5em;
-		font-size: 28px;
-		line-height: 1.2;
+		font-size: var(--text-title);
+		line-height: 1.18;
+	}
+
+	.back {
+		margin-top: 3em;
 	}
 </style>

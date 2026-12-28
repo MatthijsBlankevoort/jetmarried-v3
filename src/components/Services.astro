@@ -24,38 +24,48 @@ const t = useTranslations(Astro.currentLocale);
 
 {
 	/*
-	 * Same language as the opening: the photo dissolves into the fabric and the text stands on the champagne.
-	 * Wide screens: the photos alternate, right and left. Narrow screens: photo above, text below.
+	 * Same language as the opening: the photo dissolves into the fabric and the text stands on the champagne,
+	 * never on the photo. Wide screens keep one photo in place while the texts pass; the next photo rises
+	 * through the previous one with a soft edge. Narrow screens and reduced motion: every text has its own photo.
 	 */
 }
 <section id="ceremonies" class="ceremonies" aria-label={t('services.title')} data-fabric>
-	{
-		services.map((service) => (
-			<article id={service.id}>
-				{service.image && <img src={service.image} alt={service.imageAlt} loading="lazy" />}
-				<h2>{service.title}</h2>
-				<div class="text prose">
-					{service.lead && <p class="lead">{service.lead}</p>}
-					<Paragraphs text={service.text} />
-					{service.note && <p class="note">{service.note}</p>}
-				</div>
-				{service.cta && (
-					<a class="btn" href="#contact">
-						{service.cta}
-					</a>
-				)}
-			</article>
-		))
-	}
+	<div class="stage" aria-hidden="true">
+		{services.map((service) => service.image && <img src={service.image} alt="" loading="lazy" data-service={service.id} />)}
+	</div>
+	<div class="texts">
+		{
+			services.map((service) => (
+				<article id={service.id}>
+					{service.image && <img src={service.image} alt={service.imageAlt} loading="lazy" />}
+					<h2>{service.title}</h2>
+					<div class="text prose">
+						{service.lead && <p class="lead">{service.lead}</p>}
+						<Paragraphs text={service.text} />
+						{service.note && <p class="note">{service.note}</p>}
+					</div>
+					{service.cta && (
+						<a class="btn" href="#contact">
+							{service.cta}
+						</a>
+					)}
+				</article>
+			))
+		}
+	</div>
 </section>
 
 <style>
+	.stage {
+		display: none;
+	}
+
 	article {
 		position: relative;
 		padding: 0 var(--edge) 90px;
 	}
 
-	img {
+	article img {
 		width: calc(100% + 2 * var(--edge));
 		max-width: none;
 		height: 116vw;
@@ -90,16 +100,15 @@ const t = useTranslations(Astro.currentLocale);
 			padding: 12vh var(--edge);
 		}
 
-		img {
+		article img {
 			position: absolute;
 			z-index: -1;
 			inset: 0 0 0 auto;
-			width: 66%;
+			width: 66vw;
 			height: 100%;
 			margin: 0;
 			mask-image:
-				linear-gradient(to right, transparent 2%, var(--color-ink) 46%),
-				linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 84%, transparent);
+				linear-gradient(to right, transparent 2%, var(--color-ink) 46%), linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 84%, transparent);
 			mask-composite: intersect;
 		}
 
@@ -114,26 +123,75 @@ const t = useTranslations(Astro.currentLocale);
 			max-width: 31em;
 		}
 
-		/* Mirrored: photo on the left, text in the right half. */
-		article:nth-child(even) {
-			padding-left: 57vw;
+		:global(.has-motion) .ceremonies {
+			display: grid;
 		}
 
-		article:nth-child(even) h2 {
-			max-width: none;
-			font-size: clamp(40px, 4.6vw, 80px);
+		:global(.has-motion) .stage,
+		:global(.has-motion) .texts {
+			grid-area: 1 / 1;
+			min-width: 0;
 		}
 
-		article:nth-child(even) .text {
-			width: auto;
-		}
-
-		article:nth-child(even) img {
-			inset: 0 auto 0 0;
-			object-position: 100% 50%;
+		:global(.has-motion) .stage {
+			position: sticky;
+			top: 0;
+			display: block;
+			justify-self: end;
+			width: 66vw;
+			height: 100vh;
 			mask-image:
-				linear-gradient(to left, transparent 4%, var(--color-ink) 40%),
-				linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 84%, transparent);
+				linear-gradient(to right, transparent 2%, var(--color-ink) 46%), linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 84%, transparent);
+			mask-composite: intersect;
+			overflow: hidden;
+		}
+
+		.stage img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			/* --rise goes from 0 to 1 while this photo comes up through the one before it. */
+			mask-image: linear-gradient(
+				to top,
+				var(--color-ink) calc(var(--rise, 0) * 160% - 60%),
+				transparent calc(var(--rise, 0) * 160%)
+			);
+			transform: scale(calc(1.1 - var(--rise, 0) * 0.1));
+		}
+
+		.stage img:first-child {
+			mask-image: none;
+			transform: none;
+		}
+
+		:global(.has-motion) .texts {
+			position: relative;
+			z-index: 1;
+		}
+
+		:global(.has-motion) article {
+			min-height: 125vh;
+		}
+
+		:global(.has-motion) article img {
+			display: none;
 		}
 	}
 </style>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-service]').forEach((photo) => {
+		const text = document.getElementById(photo.dataset.service ?? '');
+		// The next photo rises while its text comes in from below, and is complete before the text is centred.
+		if (!text || !document.documentElement.classList.contains('has-motion')) return;
+		const rise = () => {
+			const top = text.getBoundingClientRect().top / window.innerHeight;
+			photo.style.setProperty('--rise', Math.min(1, Math.max(0, (0.95 - top) / 0.75)).toFixed(4));
+		};
+		window.addEventListener('scroll', () => requestAnimationFrame(rise), { passive: true });
+		window.addEventListener('resize', rise);
+		rise();
+	});
+</script>

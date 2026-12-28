@@ -88,7 +88,7 @@ const homeFields: TinaField[] = [
 		ui: { itemProps: (item) => ({ label: item?.title }) },
 		fields: [
 			{ type: 'string', name: 'id', label: 'ID (anchor, houd deze gelijk in alle talen)' },
-			{ type: 'string', name: 'label', label: 'Korte naam (op de dichte foto)' },
+			{ type: 'string', name: 'label', label: 'Korte naam' },
 			{ type: 'string', name: 'title', label: 'Titel' },
 			{ type: 'string', name: 'lead', label: 'Inleidende zin (optioneel)', ui: { component: 'textarea' } },
 			{ type: 'string', name: 'text', label: 'Tekst (lege regel = nieuwe alinea)', ui: { component: 'textarea' } },
@@ -106,7 +106,7 @@ const homeFields: TinaField[] = [
 		ui: { itemProps: (item) => ({ label: item?.title }) },
 		fields: [
 			{ type: 'string', name: 'id', label: 'ID (anchor, houd deze gelijk in alle talen)' },
-			{ type: 'string', name: 'label', label: 'Korte naam (op de dichte foto)' },
+			{ type: 'string', name: 'label', label: 'Korte naam' },
 			{ type: 'string', name: 'title', label: 'Titel' },
 			{ type: 'string', name: 'text', label: 'Tekst (lege regel = nieuwe alinea)', ui: { component: 'textarea' } },
 			{ type: 'image', name: 'image', label: 'Foto (staand of vierkant; Mariëtte of het paar in het midden)' },

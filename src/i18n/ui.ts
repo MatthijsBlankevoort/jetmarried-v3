@@ -52,7 +52,7 @@ const ui = {
 		'blog.all': 'Alle verhalen',
 		'blog.indexTitle': 'Verhalen van Jet married',
 		'blog.pageTitle': 'Blog van Jet married',
-		'blog.back': '← Alle verhalen',
+		'blog.back': 'Alle verhalen',
 	},
 	de: {
 		'site.title': 'Jet married: Traurednerin auf Texel',
@@ -75,7 +75,7 @@ const ui = {
 		'blog.all': 'Alle Geschichten',
 		'blog.indexTitle': 'Geschichten von Jet married',
 		'blog.pageTitle': 'Blog von Jet married',
-		'blog.back': '← Alle Geschichten',
+		'blog.back': 'Alle Geschichten',
 	},
 } as const satisfies Record<Locale, Record<string, string>>;
 
