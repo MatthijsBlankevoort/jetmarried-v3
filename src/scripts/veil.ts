@@ -232,9 +232,11 @@ if (canvas && opening && copy && draw) {
 		const bottom = opening.getBoundingClientRect().bottom / canvas.clientHeight;
 
 		// Past this point the fabric is the plain page colour, so there is nothing left to draw.
-		const fabric = fabrics
+		// Neighbouring sections share one stretch of fabric.
+		const shown = fabrics
 			.map((el) => el.getBoundingClientRect())
-			.find((box) => box.bottom > 0 && box.top < canvas.clientHeight);
+			.filter((box) => box.bottom > 0 && box.top < canvas.clientHeight);
+		const fabric = shown.length > 0 && { top: shown[0].top, bottom: shown[shown.length - 1].bottom };
 		const visible = bottom > -2 || Boolean(fabric);
 		canvas.style.visibility = visible ? '' : 'hidden';
 		if (!visible) return;
