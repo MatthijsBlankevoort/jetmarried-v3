@@ -24,19 +24,20 @@ const { title, text, image, imageAlt } = Astro.props;
 	.photo {
 		height: min(74vw, 118vh);
 		overflow: hidden;
-		mask-image: linear-gradient(transparent, #000 20%, #000 44%, transparent 82%);
+		mask-image: linear-gradient(transparent, #000 14%, #000 44%, transparent 82%);
 	}
 
 	img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		object-position: 50% 26%;
+		object-position: 50% 0;
 	}
 
 	/* The photo moves a little slower than the page. */
 	:global(.has-motion) img {
-		transform: scale(1.1) translateY(calc((var(--p, 0.5) - 0.5) * 9%));
+		transform-origin: 50% 0;
+		transform: scale(1.1) translateY(calc((var(--p, 0.5) - 1) * 7%));
 	}
 
 	.copy {

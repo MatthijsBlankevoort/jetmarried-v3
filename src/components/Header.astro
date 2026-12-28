@@ -80,7 +80,8 @@ const links = nav.map(({ label, href }) => ({ label, href: href.startsWith('#') 
 	}
 
 	.is-solid {
-		background: var(--color-champagne);
+		/* Not fully opaque: behind an opaque bar Chromium drops a strip of the fabric canvas at the bottom. */
+		background: rgb(247 239 226 / 97%);
 	}
 
 	.is-hidden:not(.is-open, :has(:focus-visible)) {
