@@ -46,7 +46,7 @@ const t = useTranslations(Astro.currentLocale);
 	const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 	const wide = matchMedia('(min-width: 821px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
 	// How far you scroll per message, in viewport heights; the same number is in the height of the section.
-	const STEP = 0.8;
+	const STEP = 0.7;
 
 	document.querySelectorAll<HTMLElement>('[data-stories]').forEach((root) => {
 		const stories = [...root.querySelectorAll<HTMLElement>('figure')];
@@ -163,7 +163,7 @@ const t = useTranslations(Astro.currentLocale);
 
 	@media (min-width: 821px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
 		.stories {
-			height: calc((var(--n) - 1) * 80vh + 115vh);
+			height: calc((var(--n) - 1) * 70vh + 115vh);
 			padding: 0;
 		}
 

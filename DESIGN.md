@@ -45,7 +45,7 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 - `--edge` is the side margin below the opening. It equals `--gutter` until the page stops growing at 1680px.
 - Neighbours share a grid: equal columns, equal type sizes, and rows that line up (`subgrid`). No staggered or offset blocks.
 - Photos below the opening stand in the arch (`.arch` in `Layout.astro`). Arches are for photos only.
-- Everything else is square. The contact form is the only card, set as a wedding card.
+- Everything else is square. No cards, no shadows.
 - Below 820px everything is one column.
 
 ## Sections
@@ -56,11 +56,11 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 - **Texel** (`Planning.astro`): the same, mirrored.
 - **Messages** (`Testimonials.astro`): one at a time while you scroll; the names beside it show where you are and lead to a message.
 - **Blog** (`BlogCard.astro`): arch, date, title, excerpt, in equal columns with shared rows. The photo comes closer on hover.
-- **Contact** (`Contact.astro`): the form on light paper with a gold line inside the edge.
+- **Contact** (`Contact.astro`): arch on the left, the form on the right. Every field is a row on a line in `--color-gold-deep`, the gold that is dark enough to show where a field is. On a phone the photo is left out, so the form comes first.
 
 ## Motion
 
-The veil moves slowly on its own. Below the opening the folds are softer and move at an eighth of the scroll speed, so they stay calm behind the words. Ceremonies and messages stay in place while you scroll through them; below 820px everything simply follows on. With `prefers-reduced-motion` all of this stands still. Without WebGL the opening falls back to a gradient.
+The veil moves slowly on its own. Below the opening the folds are softer and move at an eighth of the scroll speed, so they stay calm behind the words. Ceremonies and messages stay in place while you scroll through them; on smaller screens (ceremonies below 1100px, messages below 820px) everything simply follows on. With `prefers-reduced-motion` all of this stands still. Without WebGL the opening falls back to a gradient.
 
 ## Do not
 

@@ -80,7 +80,7 @@ const home = defineCollection({
 		planning: z.object({ title: z.string(), text: z.string(), ...photo }),
 		testimonials: z.array(z.object({ quote: z.string(), author: z.string() })),
 		faq: z.array(z.object({ q: z.string(), a: z.string() })),
-		contact: z.object({ title: z.string(), text: z.string() }),
+		contact: z.object({ title: z.string(), text: z.string(), ...photo }),
 	}),
 });
 

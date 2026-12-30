@@ -153,6 +153,8 @@ const homeFields: TinaField[] = [
 		fields: [
 			{ type: 'string', name: 'title', label: 'Titel' },
 			{ type: 'string', name: 'text', label: 'Tekst (lege regel = nieuwe alinea)', ui: { component: 'textarea' } },
+			{ type: 'image', name: 'image', label: 'Foto (staand of vierkant)' },
+			{ type: 'string', name: 'imageAlt', label: 'Fotobeschrijving (voor schermlezers)' },
 		],
 	},
 ];

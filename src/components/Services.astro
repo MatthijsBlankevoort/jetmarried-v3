@@ -7,6 +7,7 @@ interface Service {
 	lead?: string;
 	text: string;
 	note?: string;
+	cta?: string;
 	image?: string;
 	imageAlt: string;
 }
@@ -48,9 +49,17 @@ const t = useTranslations(Astro.currentLocale);
 						<Paragraphs text={service.text} />
 						{service.note && (
 							<details>
-								<summary>{t('services.more')}</summary>
+								<summary>
+									<span class="more">{t('services.more')}</span>
+									<span class="less">{t('services.less')}</span>
+								</summary>
 								<p>{service.note}</p>
 							</details>
+						)}
+						{service.cta && (
+							<a class="btn" href="#contact">
+								{service.cta}
+							</a>
 						)}
 					</div>
 				</article>
@@ -62,7 +71,7 @@ const t = useTranslations(Astro.currentLocale);
 <script>
 	const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 	const ease = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-	const wide = matchMedia('(min-width: 821px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+	const wide = matchMedia('(min-width: 1100px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
 	document.querySelectorAll<HTMLElement>('[data-ceremonies]').forEach((root) => {
 		const photos = [...root.querySelectorAll<HTMLElement>('.main .photo')];
 		const texts = [...root.querySelectorAll<HTMLElement>('article')];
@@ -74,7 +83,7 @@ const t = useTranslations(Astro.currentLocale);
 			e.addEventListener('focusin', () => {
 				if (!wide.matches || Number(copies[i].style.opacity) > 0.5) return;
 				const top = root.getBoundingClientRect().top + window.scrollY;
-				window.scrollTo({ top: top + (0.25 + 1.25 * i) * window.innerHeight, behavior: 'instant' });
+				window.scrollTo({ top: top + (0.15 + i) * window.innerHeight, behavior: 'instant' });
 			}),
 		);
 		const frame = () => {
@@ -91,7 +100,7 @@ const t = useTranslations(Astro.currentLocale);
 			const want = -r.top / vh;
 			p = p === null ? want : p + (want - p) * 0.13;
 			// The section rests on every ceremony for half of its way; q is a whole number then.
-			const s = clamp((p - 0.15) / 1.25, 0, photos.length - 1);
+			const s = clamp(p - 0.1, 0, photos.length - 1);
 			const q = Math.floor(s) + ease(s % 1, 0.3, 0.9);
 			photos.forEach((e, i) => {
 				const d = clamp(i - q, -1, 1);
@@ -160,15 +169,44 @@ const t = useTranslations(Astro.currentLocale);
 		display: none;
 	}
 
+	details[open] .more,
+	details:not([open]) .less {
+		display: none;
+	}
+
 	details p {
 		color: var(--color-muted);
 		font-size: 16px;
 		line-height: 1.55;
 	}
 
-	@media (min-width: 821px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+	@media (min-width: 821px) {
+		article {
+			display: grid;
+			grid-template-columns: minmax(0, 34vw) minmax(0, 1fr);
+			grid-template-rows: 1fr auto auto 1fr;
+			column-gap: 7vw;
+		}
+
+		.own {
+			grid-row: 1 / 5;
+			width: 100%;
+			max-width: 460px;
+		}
+
+		h2 {
+			grid-area: 2 / 2;
+		}
+
+		.copy {
+			grid-area: 3 / 2;
+			max-width: 34em;
+		}
+	}
+
+	@media (min-width: 1100px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
 		.ceremonies {
-			height: calc((var(--n) - 1) * 125vh + 150vh);
+			height: calc((var(--n) - 1) * 100vh + 130vh);
 			padding: 0;
 		}
 
@@ -200,7 +238,9 @@ const t = useTranslations(Astro.currentLocale);
 			position: absolute;
 			inset: 0;
 			display: grid;
+			grid-template-rows: none;
 			grid-template-columns: calc(var(--middle) - var(--arch) / 2 - var(--space)) 1fr;
+			column-gap: 0;
 			align-items: center;
 			margin: 0;
 			padding-bottom: 4vh;
@@ -208,21 +248,33 @@ const t = useTranslations(Astro.currentLocale);
 		}
 
 		h2 {
+			grid-area: 1 / 1;
 			margin: 0;
+			padding-left: var(--edge);
 			font-size: clamp(32px, 4vw, 78px);
 			line-height: 1.04;
 			text-align: right;
 			overflow-wrap: normal;
 		}
 
+		/* Small enough for the longest text, with the small print open, to fit beside the arch. */
 		.copy {
+			grid-area: 1 / 2;
 			justify-self: end;
+			max-width: none;
+			font-size: clamp(15px, min(1.25vw, 2.2vh), 18px);
+			line-height: 1.5;
 			width: calc(100vw - var(--middle) - var(--arch) / 2 - var(--space) - var(--edge));
 			margin-right: var(--edge);
 		}
 
 		.copy > :global(*) {
 			max-width: 25em;
+		}
+
+		details p {
+			font-size: 0.89em;
+			line-height: 1.45;
 		}
 
 		/* Until the script takes over. */
