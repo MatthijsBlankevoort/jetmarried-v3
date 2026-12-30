@@ -18,15 +18,15 @@ The tokens live in `:root` in `src/layouts/Layout.astro`. That file is the sourc
 
 ## The idea
 
-A sheer bridal veil hangs over the opening photo and is drawn aside while you scroll. Its train turns into the champagne page. Everything below stands on that same fabric: **photos dissolve into it, dark text stands on it.**
+A sheer bridal veil hangs over the opening photo and is drawn aside while you scroll. Its train turns into the champagne page. That fabric runs on, softly, to the end of the page: **photos stand in an arch and dissolve into it, dark text stands on it.**
 
 The mood is chic, calm and personal. Subtle beats spectacular.
 
 ## Colour
 
 - **Champagne** is the page. It must equal `GROUND` in `src/scripts/veil.ts`, because the fabric turns into it.
-- **Ink** is all text, the buttons and the lines. **Muted** is for dates, names under messages and side notes.
-- **Gold** comes from the logo. It fills a button on hover, marks a focused field and colours a selection. It is never a text colour: the contrast on champagne is too low.
+- **Ink** is all text and the buttons. **Muted** is for dates, names under messages and side notes.
+- **Gold** comes from the logo. It draws the line around the arches and between items, fills a button on hover, marks a focused field and colours a selection. It is never a text colour: the contrast on champagne is too low.
 - White text exists only in the header over the opening photo.
 
 ## Type
@@ -44,27 +44,27 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 
 - `--edge` is the side margin below the opening. It equals `--gutter` until the page stops growing at 1680px.
 - Neighbours share a grid: equal columns, equal type sizes, and rows that line up (`subgrid`). No staggered or offset blocks.
-- Corners are square. No cards, no shadows.
+- Photos below the opening stand in the arch (`.arch` in `Layout.astro`). Arches are for photos only.
+- Everything else is square. The contact form is the only card, set as a wedding card.
 - Below 820px everything is one column.
 
 ## Sections
 
 - **Opening** (`Hero.astro`, `veil.ts`): approved, leave it as it is.
-- **Ceremonies** (`Services.astro`): every ceremony is one block, text on the left and its own photo on the right. The photo holds still for a moment while the text passes, then leaves with it; bare fabric separates the blocks, so photos never overlap. This is the only scroll effect below the opening.
-- **Mariëtte** (`About.astro`): her portrait dissolves on all sides, her name lies over its lower edge, her words are set as a letter.
-- **Texel** (`Planning.astro`): a full-width photo that dissolves at the top and bottom.
-- **Messages**: a line, the names, then the words, in equal columns.
-- **Blog** (`BlogCard.astro`): photo, date, title, excerpt, in equal columns with shared rows.
-
-Add `data-fabric` to a homepage section to show the folds of the veil behind it.
+- **Ceremonies** (`Services.astro`): one arch stays in place while the photos pass behind it, name on the left, words on the right. A strip of fabric separates two photos; they never overlap or blend.
+- **Mariëtte** (`About.astro`): arch on the left, her words on the right.
+- **Texel** (`Planning.astro`): the same, mirrored.
+- **Messages** (`Testimonials.astro`): one at a time while you scroll; the names beside it show where you are and lead to a message.
+- **Blog** (`BlogCard.astro`): arch, date, title, excerpt, in equal columns with shared rows. The photo comes closer on hover.
+- **Contact** (`Contact.astro`): the form on light paper with a gold line inside the edge.
 
 ## Motion
 
-The veil moves slowly on its own. With `prefers-reduced-motion` it stands still. Without WebGL the opening falls back to a gradient.
+The veil moves slowly on its own. Below the opening the folds are softer and move at an eighth of the scroll speed, so they stay calm behind the words. Ceremonies and messages stay in place while you scroll through them; below 820px everything simply follows on. With `prefers-reduced-motion` all of this stands still. Without WebGL the opening falls back to a gradient.
 
 ## Do not
 
 - Put text on a darkened photo.
-- Add a second scroll effect.
+- Let photos blend into each other, or hang fabric in front of them below the opening.
 - Number steps in columns, or put icons in tiles.
 - Invent messages, figures or facts.

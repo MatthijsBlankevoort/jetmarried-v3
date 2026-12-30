@@ -5,7 +5,8 @@
  *    bottom on narrow ones) and is drawn aside while you scroll.
  * 2. The train comes up over the photo from below and turns into the flat page
  *    colour, so the opening has no hard bottom edge.
- * Sections marked with data-fabric show the folds of the train again further down.
+ * 3. The train lies under the whole page: softer than in the opening, and moving
+ *    much slower than the page, so it stays calm behind the words.
  *
  * Without WebGL the page keeps the still gradient veil from Hero.astro.
  */
@@ -17,7 +18,7 @@ uniform float uTime;
 uniform float uOpen;     // 0 = curtain hangs, 1 = drawn aside
 uniform float uBottom;   // bottom of the opening, in viewport heights
 uniform float uNarrow;
-uniform vec2 uFabric;    // top and bottom of the data-fabric section on screen, in viewport heights
+uniform float uDrift;    // where the folds are, in viewport heights: uBottom at first, much slower further down
 uniform vec2 uPointer, uSpeed;
 
 const vec3 LIGHT = vec3(1., .988, .962);
@@ -71,20 +72,20 @@ void main() {
 	float hem = .065 * sin(x * 3.1 + .4) + .010 * sin(x * 7. + uTime * .16) + .15 * (.5 - x);
 	float below = uv.y - (uBottom - .62 + hem);
 	if (below > -.02) {
-		// The folds fade out further down, until the fabric is the plain page colour.
-		float relief = 1. - .75 * smoothstep(.7, 1.6, below) - .25 * smoothstep(1.6, 2.4, below);
-		relief = max(relief, .8 * smoothstep(uFabric.x - .1, uFabric.x + .5, uv.y) * (1. - smoothstep(uFabric.y - .5, uFabric.y + .1, uv.y)));
+		// Below the opening the folds soften to a quiet relief that runs on to the end of the page.
+		float relief = mix(1., .36, smoothstep(.7, 1.8, below));
 		for (int i = 0; i < 3; i++) {
 			float s = float(i);
-			float d = below - s * .10 - .007 * folds(uv * 1.3 - vec2(0., uBottom), s + 3.);
+			float d = below - s * .10 - .007 * folds(uv * 1.3 - vec2(0., uDrift), s + 3.);
 			if (d < 0.) continue;
-			vec2 p = vec2(uv.x, uv.y - uBottom) + .03 * s;
+			vec2 p = vec2(uv.x, uv.y - uDrift) + .03 * s;
 			float h = folds(p, s);
 			vec2 slope = vec2(folds(p + vec2(e, 0.), s) - h, folds(p + vec2(0., e), s) - h) / e;
 			vec4 cloth = layer(slope * relief, mix(.34, .9, smoothstep(.05, .42, d)), .085);
 			cloth.rgb = mix(GROUND, cloth.rgb, min(1., relief * 4.));
 			cloth.a = max(cloth.a, (1. - smoothstep(0., .0035, abs(d - .004))) * .75);
 			add(result, cloth);
+			if (result.a > .985) break;
 		}
 		add(result, vec4(GROUND, smoothstep(.30, .60, below)));
 	}
@@ -117,7 +118,7 @@ void main() {
 
 	// A little grain against banding, only where there is fabric relief.
 	float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.23))) * 43758.5) - .5;
-	result.rgb += grain * .012 * result.a * step(below, 2.2);
+	result.rgb += grain * .012 * result.a;
 	gl_FragColor = result;
 }`;
 
@@ -132,7 +133,7 @@ type Uniforms = {
 	uOpen: number;
 	uBottom: number;
 	uNarrow: number;
-	uFabric: [number, number];
+	uDrift: number;
 	uPointer: [number, number];
 	uSpeed: [number, number];
 };
@@ -172,7 +173,7 @@ const createFabric = (canvas: HTMLCanvasElement) => {
 		uOpen: at('uOpen'),
 		uBottom: at('uBottom'),
 		uNarrow: at('uNarrow'),
-		uFabric: at('uFabric'),
+		uDrift: at('uDrift'),
 		uPointer: at('uPointer'),
 		uSpeed: at('uSpeed'),
 	};
@@ -192,7 +193,7 @@ const createFabric = (canvas: HTMLCanvasElement) => {
 		gl.uniform1f(locations.uOpen, u.uOpen);
 		gl.uniform1f(locations.uBottom, u.uBottom);
 		gl.uniform1f(locations.uNarrow, u.uNarrow);
-		gl.uniform2f(locations.uFabric, ...u.uFabric);
+		gl.uniform1f(locations.uDrift, u.uDrift);
 		gl.uniform2f(locations.uPointer, ...u.uPointer);
 		gl.uniform2f(locations.uSpeed, ...u.uSpeed);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -204,7 +205,6 @@ const opening = document.querySelector<HTMLElement>('[data-opening]');
 const copy = document.querySelector<HTMLElement>('[data-copy]');
 const photo = document.querySelector<HTMLElement>('[data-photo]');
 const header = document.querySelector<HTMLElement>('[data-header]');
-const fabrics = [...document.querySelectorAll<HTMLElement>('[data-fabric]')];
 const draw = canvas && createFabric(canvas);
 
 if (canvas && opening && copy && draw) {
@@ -217,6 +217,7 @@ if (canvas && opening && copy && draw) {
 	const speed = { x: 0, y: 0 };
 	let progress: number | null = null;
 	let start: number | null = null;
+	let odd = false;
 
 	window.addEventListener('pointermove', (event) => {
 		target.x = event.clientX / window.innerHeight;
@@ -231,18 +232,9 @@ if (canvas && opening && copy && draw) {
 		const narrow = window.innerWidth <= NARROW;
 		const bottom = opening.getBoundingClientRect().bottom / canvas.clientHeight;
 
-		// Past this point the fabric is the plain page colour, so there is nothing left to draw.
-		// Neighbouring sections share one stretch of fabric.
-		const shown = fabrics
-			.map((el) => el.getBoundingClientRect())
-			.filter((box) => box.bottom > 0 && box.top < canvas.clientHeight);
-		const fabric = shown.length > 0 && { top: shown[0].top, bottom: shown[shown.length - 1].bottom };
-		const visible = bottom > -2 || Boolean(fabric);
-		canvas.style.visibility = visible ? '' : 'hidden';
-		if (!visible) {
-			header?.classList.remove('is-light', 'is-logo-light');
-			return;
-		}
+		// Past the opening the fabric moves so slowly that every other frame is enough.
+		odd = !odd;
+		if (odd && bottom < -1) return;
 
 		start ??= time;
 		const wanted = clamp(window.scrollY / (opening.offsetHeight - window.innerHeight));
@@ -276,17 +268,17 @@ if (canvas && opening && copy && draw) {
 		header?.classList.toggle('is-light', overPhoto);
 		header?.classList.toggle('is-logo-light', overPhoto && (narrow || curtain > 0.42));
 
+		// How far the opening is gone; from there the folds slow down to an eighth of the scroll speed.
+		const past = Math.max(0, -0.3 - bottom);
 		draw({
 			uTime: reduced ? 6 : time,
 			uOpen: curtain,
 			uBottom: bottom,
 			uNarrow: narrow ? 1 : 0,
-			uFabric: fabric ? [fabric.top / canvas.clientHeight, fabric.bottom / canvas.clientHeight] : [9, 9],
+			uDrift: Math.max(bottom, -0.3) - 0.12 * past - 0.53 * (1 - Math.exp(-past / 0.6)),
 			uPointer: [pointer.x, pointer.y],
 			uSpeed: [clamp(speed.x, -2, 2), clamp(speed.y, -2, 2)],
 		});
 	};
 	requestAnimationFrame(frame);
 }
-
-export {};

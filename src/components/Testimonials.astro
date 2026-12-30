@@ -10,50 +10,102 @@ const { testimonials } = Astro.props;
 const t = useTranslations(Astro.currentLocale);
 ---
 
+{/* Wide screens: the section stays in place while you scroll and the messages follow one another; the names show where you are and lead to a message. Narrow screens and reduced motion: all messages below each other. */}
 {
 	testimonials.length > 0 && (
-		<section id="verhalen" class={testimonials.length % 2 ? 'stories three' : 'stories'} data-fabric>
-			<h2 class="title-md">{t('testimonials.title')}</h2>
-			{testimonials.map((story) => (
-				<figure>
-					<figcaption>{story.author}</figcaption>
-					<blockquote>
-						<Paragraphs text={story.quote} />
-					</blockquote>
-				</figure>
-			))}
+		<section id="verhalen" class="stories" data-stories style={`--n:${testimonials.length}`}>
+			<div class="pin">
+				<div class="side">
+					<h2 class="title-md">{t('testimonials.title')}</h2>
+					{testimonials.length > 1 && (
+						<div class="names">
+							{testimonials.map((story, i) => (
+								<button type="button" aria-current={i === 0 ? 'true' : undefined}>
+									{story.author.split(',')[0]}
+								</button>
+							))}
+						</div>
+					)}
+				</div>
+				<div class="words">
+					{testimonials.map((story) => (
+						<figure>
+							<blockquote>
+								<Paragraphs text={story.quote} />
+							</blockquote>
+							<figcaption>{story.author}</figcaption>
+						</figure>
+					))}
+				</div>
+			</div>
 		</section>
 	)
 }
 
+<script>
+	const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+	const wide = matchMedia('(min-width: 821px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)');
+	// How far you scroll per message, in viewport heights; the same number is in the height of the section.
+	const STEP = 0.8;
+
+	document.querySelectorAll<HTMLElement>('[data-stories]').forEach((root) => {
+		const stories = [...root.querySelectorAll<HTMLElement>('figure')];
+		const buttons = [...root.querySelectorAll<HTMLElement>('.names button')];
+		const last = stories.length - 1;
+		let p: number | null = null;
+
+		buttons.forEach((button, i) =>
+			button.addEventListener('click', () => {
+				const top = root.getBoundingClientRect().top + window.scrollY;
+				window.scrollTo({ top: top + (i + (i < last ? 0.25 : 0.1)) * STEP * window.innerHeight, behavior: 'smooth' });
+			}),
+		);
+
+		const frame = () => {
+			requestAnimationFrame(frame);
+			const r = root.getBoundingClientRect();
+			const vh = window.innerHeight;
+			if (r.bottom < -50 || r.top > vh + 50) {
+				p = null;
+				return;
+			}
+			if (!wide.matches) {
+				stories.forEach((story) => story.removeAttribute('style'));
+				return;
+			}
+			const want = -r.top / (vh * STEP);
+			p = p === null ? want : p + (want - p) * 0.13;
+			// A message rests for the first half of its step and makes way for the next in the second half.
+			const s = clamp(p, 0, last);
+			const t = clamp(((s % 1) - 0.5) / 0.5);
+			const q = Math.floor(s) + t * t * (3 - 2 * t);
+			stories.forEach((story, i) => {
+				const d = i - q;
+				const v = clamp(1 - Math.abs(d) * 2.2);
+				story.style.opacity = v.toFixed(3);
+				story.style.transform = `translateY(${(clamp(d, -1, 1) * 16).toFixed(2)}vh)`;
+			});
+			const now = Math.round(q);
+			buttons.forEach((button, i) => (i === now ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
+		};
+		requestAnimationFrame(frame);
+	});
+</script>
+
 <style>
 	.stories {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: clamp(40px, 4.4vw, 76px) clamp(32px, 5vw, 88px);
 		padding: var(--section) var(--edge);
 	}
 
-	.three {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
-	h2 {
-		grid-column: 1 / -1;
-	}
-
-	/* Every message is set the same way: a line, the names, the words. */
 	figure {
 		margin: 0;
-		padding-top: 18px;
-		border-top: 1px solid var(--color-ink);
 	}
 
 	blockquote {
-		max-width: 34em;
-		margin: 20px 0 0;
-		font: clamp(21px, 1.7vw, 28px) / 1.42 var(--font-display);
-		letter-spacing: -0.012em;
+		margin: 0;
+		font: clamp(22px, min(2.3vw, 4.1vh), 40px) / 1.36 var(--font-display);
+		letter-spacing: -0.018em;
+		text-wrap: pretty;
 	}
 
 	blockquote :global(p + p) {
@@ -61,13 +113,89 @@ const t = useTranslations(Astro.currentLocale);
 	}
 
 	figcaption {
+		margin-top: 24px;
 		color: var(--color-muted);
 		font-size: 17px;
 	}
 
-	@media (max-width: 820px) {
+	.names {
+		display: none;
+		margin-top: clamp(20px, 2.2vw, 40px);
+	}
+
+	.names button {
+		display: block;
+		width: 100%;
+		min-height: 48px;
+		padding: 14px 0;
+		border: 0;
+		border-bottom: 1px solid var(--color-gold);
+		background: none;
+		color: var(--color-muted);
+		font: var(--text-title) / 1.2 var(--font-display);
+		letter-spacing: -0.02em;
+		text-align: left;
+		cursor: pointer;
+		transition: color 0.3s, padding-left 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.names button:hover {
+		color: var(--color-ink);
+	}
+
+	/* A short gold line stands before the names whose message you read. */
+	.names button[aria-current] {
+		padding-left: 46px;
+		background: linear-gradient(var(--color-gold), var(--color-gold)) 0 50% / 30px 1.5px no-repeat;
+		color: var(--color-ink);
+	}
+
+	.words {
+		display: grid;
+		gap: 44px;
+		margin-top: 36px;
+	}
+
+	figure {
+		padding-top: 28px;
+		border-top: 1px solid var(--color-gold);
+	}
+
+	@media (min-width: 821px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
 		.stories {
-			grid-template-columns: minmax(0, 1fr);
+			height: calc((var(--n) - 1) * 80vh + 115vh);
+			padding: 0;
+		}
+
+		.pin {
+			position: sticky;
+			top: 0;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr);
+			gap: 7vw;
+			align-content: center;
+			height: 100vh;
+			padding: 0 var(--edge);
+			overflow: clip;
+		}
+
+		.names {
+			display: block;
+		}
+
+		.words {
+			gap: 0;
+			margin: 0;
+		}
+
+		figure {
+			grid-area: 1 / 1;
+			padding: 0;
+			border: 0;
+		}
+
+		figure:not(:first-child) {
+			opacity: 0;
 		}
 	}
 </style>

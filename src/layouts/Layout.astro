@@ -170,6 +170,37 @@ const alternates = locales.map((l) => ({
 		gap: clamp(28px, 6vw, 110px);
 	}
 
+	/* The arch: one photo behind a round top, dissolving at the foot, with the gold line of the logo around it. */
+	.arch {
+		position: relative;
+		--gap: 13px;
+	}
+
+	.arch > div {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+		border-radius: 50vw 50vw 0 0;
+		mask-image: linear-gradient(var(--color-ink) 66%, transparent 98%);
+	}
+
+	.arch img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.arch::after {
+		content: '';
+		position: absolute;
+		inset: calc(var(--gap) * -1) calc(var(--gap) * -1) 0;
+		border: 1.5px solid var(--color-gold);
+		border-bottom: 0;
+		border-radius: 50vw 50vw 0 0;
+		mask-image: linear-gradient(var(--color-ink) 40%, transparent 88%);
+		pointer-events: none;
+	}
+
 	.title-lg {
 		font-size: var(--text-statement);
 		line-height: 1.02;
