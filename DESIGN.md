@@ -50,7 +50,7 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 ## Sections
 
 - **Opening** (`Hero.astro`, `veil.ts`): approved, leave it as it is.
-- **Ceremonies** (`Services.astro`): the photo stays on the right while the texts pass on the left; between two texts the photo fades into the fabric before the next one appears, so photos never mix. This is the only scroll effect below the opening.
+- **Ceremonies** (`Services.astro`): every ceremony is one block, text on the left and its own photo on the right. The photo holds still for a moment while the text passes, then leaves with it; bare fabric separates the blocks, so photos never overlap. This is the only scroll effect below the opening.
 - **Mariëtte** (`About.astro`): her portrait dissolves on all sides, her name lies over its lower edge, her words are set as a letter.
 - **Texel** (`Planning.astro`): a full-width photo that dissolves at the top and bottom.
 - **Messages**: a line, the names, then the words, in equal columns.
@@ -60,7 +60,7 @@ Add `data-fabric` to a homepage section to show the folds of the veil behind it.
 
 ## Motion
 
-The veil moves slowly on its own. With `prefers-reduced-motion` it stands still and every ceremony shows its own photo in place. Without WebGL the opening falls back to a gradient.
+The veil moves slowly on its own. With `prefers-reduced-motion` it stands still. Without WebGL the opening falls back to a gradient.
 
 ## Do not
 

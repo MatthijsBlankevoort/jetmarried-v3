@@ -25,19 +25,16 @@ const t = useTranslations(Astro.currentLocale);
 {
 	/*
 	 * Same language as the opening: the photo dissolves into the fabric and the text stands on the champagne,
-	 * never on the photo. Wide screens keep one photo in place while the texts pass. Between two texts
-	 * the photo fades into the fabric before the next one appears, so two photos never mix. Narrow screens and reduced motion: every text has its own photo.
+	 * never on the photo. Every ceremony is one block with its own photo. On wide screens the photo holds still
+	 * for a moment while its text passes, then leaves with it; bare fabric separates it from the next ceremony.
 	 */
 }
 <section id="ceremonies" class="ceremonies" aria-label={t('services.title')} data-fabric>
-	<div class="stage" aria-hidden="true">
-		{services.map((service) => service.image && <img src={service.image} alt="" loading="lazy" data-service={service.id} />)}
-	</div>
-	<div class="texts">
-		{
-			services.map((service) => (
-				<article id={service.id}>
-					{service.image && <img src={service.image} alt={service.imageAlt} loading="lazy" />}
+	{
+		services.map((service) => (
+			<article id={service.id}>
+				{service.image && <img src={service.image} alt={service.imageAlt} loading="lazy" />}
+				<div class="words">
 					<h2>{service.title}</h2>
 					<div class="text prose">
 						{service.lead && <p class="lead">{service.lead}</p>}
@@ -49,17 +46,13 @@ const t = useTranslations(Astro.currentLocale);
 							{service.cta}
 						</a>
 					)}
-				</article>
-			))
-		}
-	</div>
+				</div>
+			</article>
+		))
+	}
 </section>
 
 <style>
-	.stage {
-		display: none;
-	}
-
 	article {
 		position: relative;
 		padding: 0 var(--edge) 90px;
@@ -92,24 +85,35 @@ const t = useTranslations(Astro.currentLocale);
 
 	@media (min-width: 821px) {
 		article {
-			display: flex;
-			flex-direction: column;
-			align-items: flex-start;
-			justify-content: center;
-			min-height: 100vh;
-			padding: 12vh var(--edge);
+			display: grid;
+			align-items: center;
+			min-height: 135vh;
+			padding: 0 var(--edge);
+		}
+
+		article img,
+		.words {
+			grid-area: 1 / 1;
+			min-width: 0;
 		}
 
 		article img {
-			position: absolute;
-			z-index: -1;
-			inset: 0 0 0 auto;
+			position: sticky;
+			top: 0;
+			align-self: start;
+			justify-self: end;
 			width: 66vw;
-			height: 100%;
-			margin: 0;
+			height: 100vh;
+			margin: 0 calc(var(--edge) * -1) 0 0;
 			mask-image:
-				linear-gradient(to right, transparent 2%, var(--color-ink) 46%), linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 84%, transparent);
+				linear-gradient(to right, transparent 2%, var(--color-ink) 46%), linear-gradient(transparent 4%, var(--color-ink) 18%, var(--color-ink) 82%, transparent 96%);
 			mask-composite: intersect;
+		}
+
+		.words {
+			position: relative;
+			z-index: 1;
+			padding: 12vh 0;
 		}
 
 		h2 {
@@ -122,75 +126,5 @@ const t = useTranslations(Astro.currentLocale);
 			width: 35vw;
 			max-width: 31em;
 		}
-
-		:global(.has-motion) .ceremonies {
-			display: grid;
-		}
-
-		:global(.has-motion) .stage,
-		:global(.has-motion) .texts {
-			grid-area: 1 / 1;
-			min-width: 0;
-		}
-
-		:global(.has-motion) .stage {
-			position: sticky;
-			top: 0;
-			display: block;
-			justify-self: end;
-			width: 66vw;
-			height: 100vh;
-			mask-image:
-				linear-gradient(to right, transparent 2%, var(--color-ink) 46%), linear-gradient(transparent, var(--color-ink) 16%, var(--color-ink) 84%, transparent);
-			mask-composite: intersect;
-			overflow: hidden;
-		}
-
-		.stage img {
-			position: absolute;
-			inset: 0;
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			opacity: 0;
-			transition: opacity 0.45s ease-in;
-		}
-
-		/* Waits until the previous photo is gone. */
-		.stage .is-shown {
-			opacity: 1;
-			transition: opacity 0.8s 0.45s ease-out;
-		}
-
-		:global(.has-motion) .texts {
-			position: relative;
-			z-index: 1;
-		}
-
-		:global(.has-motion) article {
-			min-height: 125vh;
-		}
-
-		:global(.has-motion) article img {
-			display: none;
-		}
 	}
 </style>
-
-<script>
-	const photos = [...document.querySelectorAll<HTMLElement>('[data-service]')];
-	// The photo changes in the gap between two texts: the previous one is leaving, the next title comes in.
-	const show = () => {
-		const reached = photos.filter((photo) => {
-			const text = document.getElementById(photo.dataset.service ?? '');
-			return text && text.getBoundingClientRect().top < window.innerHeight * 0.6;
-		});
-		const current = reached.at(-1) ?? photos[0];
-		photos.forEach((photo) => photo.classList.toggle('is-shown', photo === current));
-	};
-	if (photos.length > 0 && document.documentElement.classList.contains('has-motion')) {
-		window.addEventListener('scroll', () => requestAnimationFrame(show), { passive: true });
-		window.addEventListener('resize', show);
-		show();
-	}
-</script>
