@@ -51,7 +51,7 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 ## Sections
 
 - **Opening** (`Hero.astro`, `veil.ts`): approved, leave it as it is.
-- **Ceremonies** (`Services.astro`): one arch stays in place while the photos pass behind it, name on the left, words on the right. A strip of fabric separates two photos; they never overlap or blend.
+- **Ceremonies** (`Services.astro`): names and words scroll along with the page, left and right of one arch that stays in place. The photo in it changes while one text makes way for the next. A strip of fabric separates two photos; they never overlap or blend.
 - **Mariëtte** (`About.astro`): arch on the left, her words on the right.
 - **Texel** (`Planning.astro`): the same, mirrored.
 - **Messages** (`Testimonials.astro`): one at a time while you scroll; the names beside it show where you are and lead to a message.
@@ -60,7 +60,7 @@ Tenor Sans for headings, messages and Mariëtte's own words. Hanken Grotesk for 
 
 ## Motion
 
-The veil moves slowly on its own. Below the opening the folds are softer and move at an eighth of the scroll speed, so they stay calm behind the words. Ceremonies and messages stay in place while you scroll through them; on smaller screens (ceremonies below 1100px, messages below 820px) everything simply follows on. With `prefers-reduced-motion` all of this stands still. Without WebGL the opening falls back to a gradient.
+The veil moves slowly on its own. Below the opening the folds are softer and move at an eighth of the scroll speed, so they stay calm behind the words. The arch of the ceremonies and the whole messages section stay in place while you scroll past; on smaller screens (ceremonies below 1100px, messages below 820px) everything simply follows on. With `prefers-reduced-motion` all of this stands still. Without WebGL the opening falls back to a gradient.
 
 ## Do not
 

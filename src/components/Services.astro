@@ -22,97 +22,94 @@ const t = useTranslations(Astro.currentLocale);
 
 {
 	/*
-	 * Wide screens: one arch stays in place while the photos pass behind it, one at a time, with the name on the
-	 * left and the words on the right. Narrow screens, reduced motion or no script: every ceremony has its own arch.
+	 * Wide screens: the names and words scroll along with the page, left and right of one arch that stays in place.
+	 * The photo in the arch changes to the ceremony you are reading. Narrow screens, reduced motion or no script: every ceremony has its own arch.
 	 */
 }
-<section id="ceremonies" class="ceremonies" aria-label={t('services.title')} style={`--n:${services.length}`} data-ceremonies>
-	<div class="pin">
-		<div class="arch main" aria-hidden="true">
+<section id="ceremonies" class="ceremonies" aria-label={t('services.title')} data-ceremonies>
+	<div class="track" aria-hidden="true">
+		<div class="arch main">
 			<div>
 				{services.map((service) => <div class="photo">{service.image && <img src={service.image} alt="" loading="lazy" />}</div>)}
 			</div>
 		</div>
-		{
-			services.map((service) => (
-				<article>
-					{service.image && (
-						<div class="arch own">
-							<div>
-								<img src={service.image} alt={service.imageAlt} loading="lazy" />
-							</div>
-						</div>
-					)}
-					<h2>{service.label}</h2>
-					<div class="copy">
-						{service.lead && <p>{service.lead}</p>}
-						<Paragraphs text={service.text} />
-						{service.note && (
-							<details>
-								<summary>
-									<span class="more">{t('services.more')}</span>
-									<span class="less">{t('services.less')}</span>
-								</summary>
-								<p>{service.note}</p>
-							</details>
-						)}
-						{service.cta && (
-							<a class="btn" href="#contact">
-								{service.cta}
-							</a>
-						)}
-					</div>
-				</article>
-			))
-		}
 	</div>
+	{
+		services.map((service) => (
+			<article>
+				{service.image && (
+					<div class="arch own">
+						<div>
+							<img src={service.image} alt={service.imageAlt} loading="lazy" />
+						</div>
+					</div>
+				)}
+				<h2>{service.label}</h2>
+				<div class="copy">
+					{service.lead && <p>{service.lead}</p>}
+					<Paragraphs text={service.text} />
+					{service.note && (
+						<details>
+							<summary>
+								<span class="more">{t('services.more')}</span>
+								<span class="less">{t('services.less')}</span>
+							</summary>
+							<p>{service.note}</p>
+						</details>
+					)}
+					{service.cta && (
+						<a class="btn" href="#contact">
+							{service.cta}
+						</a>
+					)}
+				</div>
+			</article>
+		))
+	}
 </section>
 
 <script>
 	const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-	const ease = (x: number, a: number, b: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-	const wide = matchMedia('(min-width: 1100px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)');
+	const ease = (x: number, a: number, b: number) => {
+		const t = clamp((x - a) / (b - a));
+		return t * t * (3 - 2 * t);
+	};
+	const wide = matchMedia('(min-width: 1100px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
 	document.querySelectorAll<HTMLElement>('[data-ceremonies]').forEach((root) => {
 		const photos = [...root.querySelectorAll<HTMLElement>('.main .photo')];
 		const texts = [...root.querySelectorAll<HTMLElement>('article')];
-		const names = texts.map((t) => t.querySelector<HTMLElement>('h2')!);
-		const copies = texts.map((t) => t.querySelector<HTMLElement>('.copy')!);
-		let p: number | null = null;
-		// Tabbing to something in a ceremony brings that ceremony into view.
-		texts.forEach((e, i) =>
-			e.addEventListener('focusin', () => {
-				if (!wide.matches || Number(copies[i].style.opacity) > 0.5) return;
-				const top = root.getBoundingClientRect().top + window.scrollY;
-				window.scrollTo({ top: top + (0.15 + i) * window.innerHeight, behavior: 'instant' });
-			}),
-		);
+		let q: number | null = null;
+
 		const frame = () => {
 			requestAnimationFrame(frame);
-			const r = root.getBoundingClientRect();
+			const box = root.getBoundingClientRect();
 			const vh = window.innerHeight;
+			if (!wide.matches || box.top > vh * 3) return;
 			// The photos wait below the arch, where lazy loading would only notice them too late.
-			if (r.top < vh * 3 && wide.matches) photos.forEach((e) => (e.querySelector('img')!.loading = 'eager'));
-			if (!r.height || r.bottom < -50 || r.top > vh + 50) { p = null; return; }
-			if (!wide.matches) {
-				texts.forEach((_, i) => { names[i].removeAttribute('style'); copies[i].removeAttribute('style'); });
+			photos.forEach((photo) => photo.querySelector('img')?.setAttribute('loading', 'eager'));
+			if (box.bottom < -50 || box.top > vh + 50) {
+				q = null;
 				return;
 			}
-			const want = -r.top / vh;
-			p = p === null ? want : p + (want - p) * 0.13;
-			// The section rests on every ceremony for half of its way; q is a whole number then.
-			const s = clamp(p - 0.1, 0, photos.length - 1);
-			const q = Math.floor(s) + ease(s % 1, 0.3, 0.9);
-			photos.forEach((e, i) => {
-				const d = clamp(i - q, -1, 1);
-				// A strip of the page colour keeps two photos apart; the picture itself moves slower than its edge.
-				e.style.transform = `translateY(${d * 114}%)`;
-				const image = e.querySelector('img');
-				if (image) image.style.transform = `translateY(${d * -34}%)`;
+
+			// Which ceremony is in the middle of the screen: 1.5 is halfway between the second and the third.
+			const middles = texts.map((text) => {
+				const { top, height } = text.getBoundingClientRect();
+				return top + height / 2 - vh / 2;
 			});
-			texts.forEach((_, i) => {
-				const v = 1 - ease(Math.abs(i - q), 0.02, 0.42);
-				names[i].style.opacity = copies[i].style.opacity = v.toFixed(3);
-				copies[i].style.pointerEvents = v > 0.9 ? 'auto' : 'none';
+			const next = middles.findIndex((middle) => middle > 0);
+			const from = next < 0 ? texts.length - 1 : Math.max(0, next - 1);
+			const part = next > 0 ? -middles[from] / (middles[next] - middles[from]) : 0;
+			// The photo rests while you read and changes while one text makes way for the next.
+			const wanted = from + ease(part, 0.25, 0.75);
+			q = q === null ? wanted : q + (wanted - q) * 0.16;
+
+			photos.forEach((photo, i) => {
+				const d = clamp(i - q!, -1, 1);
+				// A strip of fabric keeps two photos apart; the picture itself moves slower than its edge.
+				photo.style.transform = `translateY(${d * 114}%)`;
+				const image = photo.querySelector('img');
+				if (image) image.style.transform = `translateY(${d * -34}%)`;
 			});
 		};
 		requestAnimationFrame(frame);
@@ -124,7 +121,7 @@ const t = useTranslations(Astro.currentLocale);
 		padding: 0 var(--edge);
 	}
 
-	.main {
+	.track {
 		display: none;
 	}
 
@@ -204,29 +201,28 @@ const t = useTranslations(Astro.currentLocale);
 		}
 	}
 
-	@media (min-width: 1100px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+	@media (min-width: 1100px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
 		.ceremonies {
-			height: calc((var(--n) - 1) * 100vh + 130vh);
-			padding: 0;
-		}
-
-		.pin {
 			--arch: min(34vw, 64vh);
 			--middle: 52vw;
 			--space: 3.6vw;
-			position: sticky;
-			top: 0;
-			height: 100vh;
-			overflow: clip;
+			padding: 0;
+		}
+
+		/* As tall as the section and behind the texts: the arch stays in place within it. */
+		.track {
+			display: block;
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
 		}
 
 		.main {
-			display: block;
-			position: absolute;
+			position: sticky;
 			top: 11vh;
-			left: calc(var(--middle) - var(--arch) / 2);
 			width: var(--arch);
 			height: 84vh;
+			margin-left: calc(var(--middle) - var(--arch) / 2);
 		}
 
 		.own {
@@ -235,16 +231,13 @@ const t = useTranslations(Astro.currentLocale);
 
 		article,
 		article + article {
-			position: absolute;
-			inset: 0;
-			display: grid;
+			position: relative;
+			min-height: 110vh;
 			grid-template-rows: none;
 			grid-template-columns: calc(var(--middle) - var(--arch) / 2 - var(--space)) 1fr;
 			column-gap: 0;
 			align-items: center;
 			margin: 0;
-			padding-bottom: 4vh;
-			pointer-events: none;
 		}
 
 		h2 {
@@ -257,13 +250,12 @@ const t = useTranslations(Astro.currentLocale);
 			overflow-wrap: normal;
 		}
 
-		/* Small enough for the longest text, with the small print open, to fit beside the arch. */
 		.copy {
 			grid-area: 1 / 2;
 			justify-self: end;
 			max-width: none;
-			font-size: clamp(15px, min(1.25vw, 2.2vh), 18px);
-			line-height: 1.5;
+			font-size: clamp(16px, 1.25vw, 18px);
+			line-height: 1.55;
 			width: calc(100vw - var(--middle) - var(--arch) / 2 - var(--space) - var(--edge));
 			margin-right: var(--edge);
 		}
@@ -272,18 +264,9 @@ const t = useTranslations(Astro.currentLocale);
 			max-width: 25em;
 		}
 
-		details p {
-			font-size: 0.89em;
-			line-height: 1.45;
-		}
-
 		/* Until the script takes over. */
 		.photo + .photo {
 			transform: translateY(114%);
-		}
-
-		article + article :is(h2, .copy) {
-			opacity: 0;
 		}
 	}
 </style>
