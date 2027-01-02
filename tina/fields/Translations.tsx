@@ -18,7 +18,6 @@ type FieldComponentProps = {
 
 const locales = [
 	{ code: 'nl', label: 'Nederlands' },
-	{ code: 'en', label: 'English' },
 	{ code: 'de', label: 'Deutsch' },
 ] as const;
 

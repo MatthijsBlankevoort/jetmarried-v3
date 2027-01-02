@@ -1,0 +1,272 @@
+---
+import Paragraphs from './Paragraphs.astro';
+import { useTranslations } from '../i18n/ui';
+
+interface Service {
+	label: string;
+	lead?: string;
+	text: string;
+	note?: string;
+	cta?: string;
+	image?: string;
+	imageAlt: string;
+}
+
+interface Props {
+	services: Service[];
+}
+
+const { services } = Astro.props;
+const t = useTranslations(Astro.currentLocale);
+---
+
+{
+	/*
+	 * Wide screens: the names and words scroll along with the page, left and right of one arch that stays in place.
+	 * The photo in the arch changes to the ceremony you are reading. Narrow screens, reduced motion or no script: every ceremony has its own arch.
+	 */
+}
+<section id="ceremonies" class="ceremonies" aria-label={t('services.title')} data-ceremonies>
+	<div class="track" aria-hidden="true">
+		<div class="arch main">
+			<div>
+				{services.map((service) => <div class="photo">{service.image && <img src={service.image} alt="" loading="lazy" />}</div>)}
+			</div>
+		</div>
+	</div>
+	{
+		services.map((service) => (
+			<article>
+				{service.image && (
+					<div class="arch own">
+						<div>
+							<img src={service.image} alt={service.imageAlt} loading="lazy" />
+						</div>
+					</div>
+				)}
+				<h2>{service.label}</h2>
+				<div class="copy">
+					{service.lead && <p>{service.lead}</p>}
+					<Paragraphs text={service.text} />
+					{service.note && (
+						<details>
+							<summary>
+								<span class="more">{t('services.more')}</span>
+								<span class="less">{t('services.less')}</span>
+							</summary>
+							<p>{service.note}</p>
+						</details>
+					)}
+					{service.cta && (
+						<a class="btn" href="#contact">
+							{service.cta}
+						</a>
+					)}
+				</div>
+			</article>
+		))
+	}
+</section>
+
+<script>
+	const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+	const ease = (x: number, a: number, b: number) => {
+		const t = clamp((x - a) / (b - a));
+		return t * t * (3 - 2 * t);
+	};
+	const wide = matchMedia('(min-width: 1100px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)');
+	document.querySelectorAll<HTMLElement>('[data-ceremonies]').forEach((root) => {
+		const photos = [...root.querySelectorAll<HTMLElement>('.main .photo')];
+		const texts = [...root.querySelectorAll<HTMLElement>('article')];
+		let q: number | null = null;
+
+		const frame = () => {
+			requestAnimationFrame(frame);
+			const box = root.getBoundingClientRect();
+			const vh = window.innerHeight;
+			if (!wide.matches || box.top > vh * 3) return;
+			// The photos wait below the arch, where lazy loading would only notice them too late.
+			photos.forEach((photo) => photo.querySelector('img')?.setAttribute('loading', 'eager'));
+			if (box.bottom < -50 || box.top > vh + 50) {
+				q = null;
+				return;
+			}
+
+			// Which ceremony is in the middle of the screen: 1.5 is halfway between the second and the third.
+			const middles = texts.map((text) => {
+				const { top, height } = text.getBoundingClientRect();
+				return top + height / 2 - vh / 2;
+			});
+			const next = middles.findIndex((middle) => middle > 0);
+			const from = next < 0 ? texts.length - 1 : Math.max(0, next - 1);
+			const part = next > 0 ? -middles[from] / (middles[next] - middles[from]) : 0;
+			// The photo rests while you read and changes while one text makes way for the next.
+			const wanted = from + ease(part, 0.25, 0.75);
+			q = q === null ? wanted : q + (wanted - q) * 0.16;
+
+			photos.forEach((photo, i) => {
+				const d = clamp(i - q!, -1, 1);
+				// A strip of fabric keeps two photos apart; the picture itself moves slower than its edge.
+				photo.style.transform = `translateY(${d * 114}%)`;
+				const image = photo.querySelector('img');
+				if (image) image.style.transform = `translateY(${d * -34}%)`;
+			});
+		};
+		requestAnimationFrame(frame);
+	});
+</script>
+
+<style>
+	.ceremonies {
+		padding: 0 var(--edge);
+	}
+
+	.track {
+		display: none;
+	}
+
+	.photo {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+	}
+
+	.own {
+		width: min(78%, 460px);
+		margin: 0 auto;
+		aspect-ratio: 3 / 4.3;
+	}
+
+	article + article {
+		margin-top: 96px;
+	}
+
+	h2 {
+		margin: 4px 0 20px;
+		font-size: 44px;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+
+	.copy > :global(* + *) {
+		margin-top: 1em;
+	}
+
+	summary {
+		width: fit-content;
+		padding: 8px 0;
+		cursor: pointer;
+		list-style: none;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	details[open] .more,
+	details:not([open]) .less {
+		display: none;
+	}
+
+	details p {
+		color: var(--color-muted);
+		font-size: 16px;
+		line-height: 1.55;
+	}
+
+	@media (min-width: 821px) {
+		article {
+			display: grid;
+			grid-template-columns: minmax(0, 34vw) minmax(0, 1fr);
+			grid-template-rows: 1fr auto auto 1fr;
+			column-gap: 7vw;
+		}
+
+		.own {
+			grid-row: 1 / 5;
+			width: 100%;
+			max-width: 460px;
+		}
+
+		h2 {
+			grid-area: 2 / 2;
+		}
+
+		.copy {
+			grid-area: 3 / 2;
+			max-width: 34em;
+		}
+	}
+
+	@media (min-width: 1100px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+		.ceremonies {
+			--arch: min(34vw, 64vh);
+			--middle: 52vw;
+			--space: 3.6vw;
+			padding: 0;
+		}
+
+		/* As tall as the section and behind the texts: the arch stays in place within it. */
+		.track {
+			display: block;
+			position: absolute;
+			inset: 0;
+			pointer-events: none;
+		}
+
+		.main {
+			position: sticky;
+			top: 11vh;
+			width: var(--arch);
+			height: 84vh;
+			margin-left: calc(var(--middle) - var(--arch) / 2);
+		}
+
+		.own {
+			display: none;
+		}
+
+		article,
+		article + article {
+			position: relative;
+			min-height: 110vh;
+			grid-template-rows: none;
+			grid-template-columns: calc(var(--middle) - var(--arch) / 2 - var(--space)) 1fr;
+			column-gap: 0;
+			align-items: center;
+			margin: 0;
+		}
+
+		h2 {
+			grid-area: 1 / 1;
+			margin: 0;
+			padding-left: var(--edge);
+			font-size: clamp(32px, 4vw, 78px);
+			line-height: 1.04;
+			text-align: right;
+			overflow-wrap: normal;
+		}
+
+		.copy {
+			grid-area: 1 / 2;
+			justify-self: end;
+			max-width: none;
+			font-size: clamp(16px, 1.25vw, 18px);
+			line-height: 1.55;
+			width: calc(100vw - var(--middle) - var(--arch) / 2 - var(--space) - var(--edge));
+			margin-right: var(--edge);
+		}
+
+		.copy > :global(*) {
+			max-width: 25em;
+		}
+
+		/* Until the script takes over. */
+		.photo + .photo {
+			transform: translateY(114%);
+		}
+	}
+</style>

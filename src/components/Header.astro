@@ -1,334 +1,271 @@
 ---
-import { locales, localeLabel, localePath, stripLocale, toLocale, useTranslations } from '../i18n/ui';
+import { locales, localeLabel, localeTag, localePath, stripLocale, toLocale, useTranslations } from '../i18n/ui';
 
 interface Props {
 	nav: { label: string; href: string }[];
 	logoUrl: string;
-	headerCta: string;
+	/** Lies over the opening photo: starts in white, src/scripts/veil.ts switches the colours. */
+	overlay?: boolean;
 }
 
-const { nav, logoUrl, headerCta } = Astro.props;
+const { nav, logoUrl, overlay = false } = Astro.props;
 
 const locale = toLocale(Astro.currentLocale);
 const t = useTranslations(locale);
+const home = localePath(locale);
 // The switcher keeps you on the same page: only the language prefix changes.
 const path = stripLocale(Astro.url.pathname);
+// Anchors live on the homepage, so they must also work from the blog.
+const links = nav.map(({ label, href }) => ({ label, href: href.startsWith('#') ? home + href : href }));
 ---
 
-<header class="header-wrap" data-header>
-	<div class="header-pill">
-		<div class="header-sheen" aria-hidden="true"></div>
+<header class:list={['site-header', { 'is-overlay is-light': overlay }]} data-header>
+	<a href={home} class="logo">
+		<img src={logoUrl} alt="Jet married" width="336" height="130" />
+		{overlay && <img class="logo-light" src="/logo-light.svg" alt="" width="336" height="130" />}
+	</a>
 
-		<a href="#top" class="header-logo">
-			<img src={logoUrl} alt="Jetmarried" />
-		</a>
+	<nav id="site-nav" aria-label={t('header.nav')}>
+		{links.map((link) => <a class="link" href={link.href}>{link.label}</a>)}
+	</nav>
 
-		<nav class="header-nav" aria-label={t('header.nav')}>
-			{nav.map((link) => <a href={link.href}>{link.label}</a>)}
-		</nav>
-
-		<div class="header-actions">
-			<div class="lang-switch" role="group" aria-label={t('header.language')}>
-				{
-					locales.map((l) =>
-						l === locale ? (
-							<span class="lang-active" aria-current="true">
-								{localeLabel[l]}
-							</span>
-						) : (
-							<a href={localePath(l, path)} hreflang={l}>
-								{localeLabel[l]}
-							</a>
-						),
-					)
-				}
-			</div>
-			<a href="#contact" class="header-cta">{headerCta}</a>
-		</div>
-
-		<button type="button" class="header-burger" aria-label={t('header.menuToggle')} aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
-			<span></span>
-			<span></span>
-			<span></span>
-		</button>
+	<div class="lang" role="group" aria-label={t('header.language')}>
+		{
+			locales.map((l) => (
+				<a
+					class="link"
+					href={localePath(l, path)}
+					hreflang={localeTag[l]}
+					aria-current={l === locale ? 'true' : undefined}
+				>
+					{localeLabel[l]}
+				</a>
+			))
+		}
 	</div>
+
+	<button
+		type="button"
+		class="menu"
+		aria-expanded="false"
+		aria-controls="site-nav"
+		data-menu-toggle
+		data-label-open={t('header.menu')}
+		data-label-close={t('header.close')}
+	>
+		{t('header.menu')}
+	</button>
 </header>
 
-<div class="mobile-nav" id="mobile-nav" data-mobile-nav>
-	<nav aria-label={t('header.mobileNav')}>
-		{nav.map((link) => <a href={link.href} data-menu-link>{link.label}</a>)}
-	</nav>
-	<div class="mobile-nav-footer">
-		<div class="lang-switch" role="group" aria-label={t('header.language')}>
-			{
-				locales.map((l) =>
-					l === locale ? (
-						<span class="lang-active" aria-current="true">
-							{localeLabel[l]}
-						</span>
-					) : (
-						<a href={localePath(l, path)} hreflang={l}>
-							{localeLabel[l]}
-						</a>
-					),
-				)
-			}
-		</div>
-		<a href="#contact" class="header-cta" data-menu-link>{headerCta}</a>
-	</div>
-</div>
-
 <style>
-	.header-wrap {
+	.site-header {
 		position: fixed;
-		top: 18px;
-		left: 50%;
-		transform: translateX(-50%);
-		z-index: 90;
-		width: min(1240px, calc(100% - 36px));
-	}
-
-	.header-pill {
-		position: relative;
+		z-index: 10;
+		inset: 0 0 auto;
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 22px;
-		padding: 11px 11px 11px 26px;
-		border-radius: 100px;
-		background: rgba(250, 248, 244, 0.55);
-		backdrop-filter: blur(22px) saturate(190%);
-		-webkit-backdrop-filter: blur(22px) saturate(190%);
-		border: 1px solid rgba(255, 255, 255, 0.7);
-		overflow: hidden;
+		gap: clamp(18px, 2vw, 30px);
+		min-height: var(--header);
+		padding: 16px var(--gutter);
+		background: var(--color-champagne);
+		font-size: 17px;
+		transition:
+			transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+			background-color 0.3s,
+			color 0.3s;
 	}
 
-	.header-sheen {
+	.is-overlay {
+		background: transparent;
+	}
+
+	.is-solid {
+		/* Not fully opaque: behind an opaque bar Chromium drops a strip of the fabric canvas at the bottom. */
+		background: var(--color-champagne-veil);
+	}
+
+	.is-hidden:not(.is-open, :has(:focus-visible)) {
+		transform: translateY(-101%);
+	}
+
+	.logo {
+		position: relative;
+		z-index: 2;
+		flex: none;
+		margin-right: auto;
+	}
+
+	.logo img {
+		width: 144px;
+		height: auto;
+		transition: opacity 0.3s;
+	}
+
+	.logo .logo-light {
 		position: absolute;
 		inset: 0;
-		border-radius: 100px;
+		opacity: 0;
+	}
+
+	.is-light {
+		color: var(--color-on-photo);
+	}
+
+	/* The logo lies on the veil while the menu lies on the photo. */
+	.is-light .logo:focus-visible {
+		outline-color: var(--color-ink);
+	}
+
+	.is-logo-light .logo:focus-visible {
+		outline-color: currentColor;
+	}
+
+	/* The veil hangs over the start of the menu: a soft shade keeps the first links readable. */
+	.is-overlay::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0 0 -48px 36%;
+		background: linear-gradient(270deg, var(--color-photo-shade) 88%, transparent);
+		mask-image: linear-gradient(var(--color-ink) 35%, transparent);
+		opacity: 0;
 		pointer-events: none;
-		background: linear-gradient(
-			122deg,
-			rgba(255, 255, 255, 0.85) 0%,
-			rgba(255, 255, 255, 0.12) 26%,
-			rgba(255, 255, 255, 0) 48%,
-			rgba(255, 255, 255, 0.22) 72%,
-			rgba(255, 255, 255, 0.6) 100%
-		);
-		mix-blend-mode: screen;
+		transition: opacity 0.3s;
 	}
 
-	.header-logo {
+	.is-overlay.is-light:not(.is-hidden, .is-solid)::before {
+		opacity: 1;
+	}
+
+	.is-logo-light:not(.is-open) .logo img {
+		opacity: 0;
+	}
+
+	.is-logo-light:not(.is-open) .logo .logo-light {
+		opacity: 1;
+	}
+
+	nav {
+		display: flex;
+		gap: clamp(18px, 2vw, 30px);
+	}
+
+	.lang {
 		position: relative;
+		z-index: 2;
 		display: flex;
-		align-items: center;
-		gap: 10px;
-		white-space: nowrap;
+		gap: 14px;
 	}
 
-	.header-logo img {
-		height: 34px;
-		width: auto;
-		display: block;
-		border-radius: 8px;
+	.lang a {
+		min-width: 26px;
+		text-align: center;
 	}
 
-	.header-nav {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 4px;
-		font-size: 14px;
-		font-weight: 400;
-	}
-
-	.header-nav a {
-		padding: 9px 15px;
-		border-radius: 100px;
-		transition: background 0.3s ease, color 0.3s ease;
-	}
-
-	.header-nav a:hover {
-		background: rgba(255, 255, 255, 0.75);
-		color: var(--color-text);
-	}
-
-	.header-actions {
-		position: relative;
-		display: flex;
-		align-items: center;
-		gap: 12px;
-	}
-
-	.lang-switch {
-		display: flex;
-		gap: 2px;
-		padding: 3px;
-		border-radius: 100px;
-		background: rgba(255, 255, 255, 0.5);
-		border: 1px solid rgba(255, 255, 255, 0.7);
-		font-size: 12px;
-		letter-spacing: 0.06em;
-	}
-
-	.lang-switch a,
-	.lang-active {
-		padding: 5px 10px;
-		border-radius: 100px;
-		display: inline-block;
-	}
-
-	.lang-active {
-		background: #fff;
-		color: var(--color-text);
-	}
-
-	.lang-switch a {
-		color: #8d857a;
-	}
-
-	.header-cta {
-		display: inline-block;
-		padding: 12px 24px;
-		border-radius: 100px;
-		background: var(--color-text);
-		color: var(--color-bg);
-		font-size: 13.5px;
-		letter-spacing: 0.04em;
-		white-space: nowrap;
-		transition: background 0.3s ease, color 0.3s ease;
-	}
-
-	.header-cta:hover {
-		background: var(--color-gold);
-		color: #fff;
-	}
-
-	.header-burger {
+	.menu {
 		display: none;
 		position: relative;
-		flex-direction: column;
-		justify-content: center;
-		align-items: center;
-		gap: 5px;
-		width: 44px;
-		height: 44px;
-		border-radius: 50%;
-		background: transparent;
-		flex-shrink: 0;
+		z-index: 2;
+		min-height: 44px;
+		padding: 0 18px;
+		border: 1px solid currentColor;
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
 	}
 
-	.header-burger span {
-		display: block;
-		width: 18px;
-		height: 1.5px;
-		border-radius: 2px;
-		background: var(--color-text);
-		transition: transform 0.3s ease, opacity 0.3s ease;
-	}
-
-	.header-burger[aria-expanded="true"] span:nth-child(1) {
-		transform: translateY(6.5px) rotate(45deg);
-	}
-
-	.header-burger[aria-expanded="true"] span:nth-child(2) {
-		opacity: 0;
-	}
-
-	.header-burger[aria-expanded="true"] span:nth-child(3) {
-		transform: translateY(-6.5px) rotate(-45deg);
-	}
-
-	.mobile-nav {
-		position: fixed;
-		inset: 0;
-		z-index: 80;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		gap: 40px;
-		padding: 100px 32px 48px;
-		background: var(--color-bg);
-		opacity: 0;
-		visibility: hidden;
-		transform: translateY(-8px);
-		transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
-	}
-
-	.mobile-nav.is-open {
-		opacity: 1;
-		visibility: visible;
-		transform: translateY(0);
-		transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0s;
-	}
-
-	.mobile-nav nav {
-		display: flex;
-		flex-direction: column;
-		gap: 6px;
-	}
-
-	.mobile-nav nav a {
-		font-family: var(--font-display);
-		font-size: clamp(30px, 3.2vw, 42px);
-		font-weight: 300;
-		line-height: 1.04;
-		color: var(--color-text);
-	}
-
-	.mobile-nav-footer {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-	}
-
-	@media (max-width: 860px) {
-		.header-nav,
-		.header-actions {
+	@media (max-width: 1240px) {
+		.is-overlay::before {
 			display: none;
 		}
 
-		.header-burger {
-			display: flex;
+		.menu {
+			display: block;
+		}
+
+		nav {
+			position: fixed;
+			inset: 0;
+			height: 100vh;
+			height: 100svh;
+			flex-direction: column;
+			justify-content: center;
+			gap: 4px;
+			padding: 0 var(--gutter);
+			background: var(--color-champagne-deep);
+			font: 36px/1.2 var(--font-display);
+			letter-spacing: -0.02em;
+			visibility: hidden;
+			opacity: 0;
+			transition:
+				opacity 0.35s,
+				visibility 0.35s;
+		}
+
+		nav a {
+			align-self: flex-start;
+		}
+
+		.is-open {
+			color: var(--color-ink);
+		}
+
+		.is-open nav {
+			visibility: visible;
+			opacity: 1;
 		}
 	}
 
-	@media (min-width: 861px) {
-		.mobile-nav {
-			display: none;
+	@media (max-width: 640px) {
+		.site-header {
+			gap: 16px;
+		}
+
+		.logo img {
+			width: 116px;
+		}
+
+		.lang {
+			gap: 8px;
 		}
 	}
 </style>
 
 <script>
+	const header = document.querySelector<HTMLElement>('[data-header]');
 	const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-	const panel = document.querySelector<HTMLElement>('[data-mobile-nav]');
 
-	if (toggle && panel) {
-		const closeMenu = () => {
-			toggle.setAttribute('aria-expanded', 'false');
-			panel.classList.remove('is-open');
-			document.body.style.overflow = '';
+	if (header && toggle) {
+		const setOpen = (open: boolean) => {
+			header.classList.toggle('is-open', open);
+			toggle.setAttribute('aria-expanded', String(open));
+			toggle.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+			document.body.style.overflow = open ? 'hidden' : '';
 		};
+		const isOpen = () => header.classList.contains('is-open');
 
-		const openMenu = () => {
-			toggle.setAttribute('aria-expanded', 'true');
-			panel.classList.add('is-open');
-			document.body.style.overflow = 'hidden';
-		};
-
-		toggle.addEventListener('click', () => {
-			const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-			isOpen ? closeMenu() : openMenu();
-		});
-
-		panel.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach((link) => {
-			link.addEventListener('click', closeMenu);
-		});
-
+		toggle.addEventListener('click', () => setOpen(!isOpen()));
+		header.querySelector('nav')?.addEventListener('click', () => setOpen(false));
 		window.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') closeMenu();
+			if (event.key !== 'Escape' || !isOpen()) return;
+			setOpen(false);
+			toggle.focus();
 		});
+		window.matchMedia('(min-width: 1081px)').addEventListener('change', () => setOpen(false));
+
+		// Out of the way while reading on, back as soon as you scroll up.
+		let last = window.scrollY;
+		const onScroll = () => {
+			const y = window.scrollY;
+			const opening = document.querySelector<HTMLElement>('[data-opening]');
+			const start = opening ? opening.offsetHeight - window.innerHeight * 0.8 : 80;
+			if (y < start) header.classList.remove('is-hidden');
+			else if (Math.abs(y - last) > 4) header.classList.toggle('is-hidden', y > last);
+			header.classList.toggle('is-solid', Boolean(opening) && y > start + window.innerHeight * 0.75);
+			last = y;
+		};
+		window.addEventListener('scroll', onScroll, { passive: true });
+		onScroll();
 	}
 </script>

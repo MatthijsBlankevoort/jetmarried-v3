@@ -4,7 +4,6 @@ import { render } from 'astro:content';
 import Layout from '../../../layouts/Layout.astro';
 import Header from '../../../components/Header.astro';
 import Footer from '../../../components/Footer.astro';
-import Photo from '../../../components/Photo.astro';
 import { locales, localeParam, localePath, formatDate, useTranslations, type Locale } from '../../../i18n/ui';
 import { getPosts, getSettings, postSlug } from '../../../lib/content';
 
@@ -29,79 +28,84 @@ const settings = await getSettings(locale);
 const dateLabel = formatDate(post.data.date, locale);
 ---
 
-<Layout title={`${post.data.title} — Jetmarried`} description={post.data.excerpt}>
-	<Header nav={settings.nav} logoUrl={settings.logoUrl} headerCta={settings.headerCta} />
+<Layout title={`${post.data.title} | Jet married`} description={post.data.excerpt}>
+	<Header nav={settings.nav} logoUrl={settings.logoUrl} />
 	<main>
-		<article class="post">
+		<article>
 			<div class="post-head">
-				<div class="eyebrow" data-reveal>{dateLabel}</div>
-				<h1 class="section-title post-title" data-reveal>{post.data.title}</h1>
+				<p class="date"><time datetime={post.data.date.toISOString()}>{dateLabel}</time></p>
+				<h1 class="title-lg">{post.data.title}</h1>
 			</div>
-			<Photo src={post.data.cover} alt={post.data.title} label={post.data.coverLabel} class="post-cover" />
-			<div class="post-body" data-reveal>
+			{post.data.cover && <img src={post.data.cover} alt="" fetchpriority="high" />}
+			<div class="post-body">
 				<Content />
+				<p class="back"><a href={localePath(locale, '/blog/')}>{t('blog.back')}</a></p>
 			</div>
-			<a href={localePath(locale, '/blog/')} class="btn btn-bordered post-back">{t('blog.back')}</a>
 		</article>
 	</main>
-	<Footer contactName={settings.contactName} kvk={settings.kvk} socials={settings.footerSocials} logoUrl={settings.logoUrl} />
+	<Footer contactName={settings.contactName} kvk={settings.kvk} links={settings.footerLinks} />
 </Layout>
 
 <style>
-	.post {
-		max-width: 780px;
-		margin: 0 auto;
-		padding: clamp(140px, 14vw, 180px) clamp(24px, 4vw, 60px) clamp(60px, 7vw, 110px);
-	}
-
 	.post-head {
-		margin-bottom: 32px;
+		padding: calc(var(--header) + clamp(36px, 5vw, 90px)) var(--edge) 0;
 	}
 
-	.post-title {
-		margin: 0;
-		font-size: clamp(34px, 4vw, 50px);
-		line-height: 1.08;
+	.date {
+		margin-bottom: 16px;
+		color: var(--color-muted);
 	}
 
-	.post :global(.post-cover) {
-		aspect-ratio: 16 / 9;
-		border-radius: 30px;
-		padding: 20px;
-		margin-bottom: 40px;
+	h1 {
+		position: relative;
+		z-index: 1;
+		max-width: 18ch;
+	}
+
+	/* The photo rises under the title and dissolves into the page on both sides. */
+	img {
+		width: 100%;
+		height: clamp(320px, 54vw, 860px);
+		margin-top: -2vw;
+		object-fit: cover;
+		object-position: 50% 30%;
+		mask-image: linear-gradient(transparent, var(--color-ink) 24%, var(--color-ink) 66%, transparent);
 	}
 
 	.post-body {
-		font-size: 17px;
-		line-height: 1.85;
-		font-weight: 300;
-		color: var(--color-text-muted);
+		max-width: calc(62ch + 2 * var(--gutter));
+		margin-inline: auto;
+		padding: clamp(28px, 3vw, 56px) var(--gutter) var(--section);
+		font-size: clamp(18px, 1.3vw, 21px);
 	}
 
-	.post-body :global(h2) {
-		font-family: var(--font-display);
-		font-weight: 400;
-		font-size: 30px;
-		color: var(--color-text);
-		margin: 40px 0 16px;
+	.post-body :global(p),
+	.post-body :global(ul) {
+		margin: 0 0 1.1em;
 	}
 
-	.post-body :global(p) {
-		margin: 0 0 20px;
-		text-wrap: pretty;
+	/* The opening paragraph is set as a letter, like Mariëtte's own words on the homepage. */
+	.post-body > :global(p:first-child) {
+		margin-bottom: 1.2em;
+		font: var(--text-letter) / 1.4 var(--font-display);
+		letter-spacing: -0.015em;
 	}
 
 	.post-body :global(ul) {
-		margin: 0 0 20px;
-		padding-left: 20px;
+		padding-left: 1.2em;
 	}
 
 	.post-body :global(li) {
-		margin-bottom: 8px;
+		margin-bottom: 0.4em;
 	}
 
-	.post-back {
-		display: inline-block;
-		margin-top: 44px;
+	.post-body :global(h2) {
+		margin: 1.6em 0 0.5em;
+		font-size: var(--text-title);
+		line-height: 1.18;
+	}
+
+	.back {
+		margin-top: 3em;
 	}
 </style>

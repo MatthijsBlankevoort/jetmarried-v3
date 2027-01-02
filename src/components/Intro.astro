@@ -1,0 +1,40 @@
+---
+import Paragraphs from './Paragraphs.astro';
+
+interface Props {
+	title: string;
+	text: string;
+}
+
+const { title, text } = Astro.props;
+---
+
+{/* Stands on the train of the veil, right after the opening. */}
+<section class="intro">
+	<h2 class="title-lg">{title}</h2>
+	<div class="prose"><Paragraphs text={text} /></div>
+</section>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		row-gap: clamp(32px, 4vw, 72px);
+		padding: 5vw var(--edge) var(--section);
+	}
+
+	h2 {
+		grid-column: 1 / 11;
+	}
+
+	.prose {
+		grid-column: 7 / 13;
+	}
+
+	@media (max-width: 820px) {
+		h2,
+		.prose {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

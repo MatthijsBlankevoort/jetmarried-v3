@@ -21,50 +21,35 @@ const settings = await getSettings(locale);
 ---
 
 <Layout title={t('blog.pageTitle')}>
-	<Header nav={settings.nav} logoUrl={settings.logoUrl} headerCta={settings.headerCta} />
+	<Header nav={settings.nav} logoUrl={settings.logoUrl} />
 	<main>
-		<div class="blog-index">
-			<div class="eyebrow" data-reveal>{t('blog.eyebrow')}</div>
-			<h1 class="section-title" data-reveal>{t('blog.indexTitle')}</h1>
-			<div class="blog-index-grid">
-				{
-					posts.map((post) => (
-						<div data-reveal>
-							<BlogCard
-								slug={postSlug(post.id)}
-								title={post.data.title}
-								excerpt={post.data.excerpt}
-								date={post.data.date}
-								cover={post.data.cover}
-								coverLabel={post.data.coverLabel}
-							/>
-						</div>
-					))
-				}
-			</div>
+		<h1 class="title-lg">{t('blog.indexTitle')}</h1>
+		<div class="blog-grid">
+			{
+				posts.map(({ id, data }) => (
+					<BlogCard slug={postSlug(id)} title={data.title} excerpt={data.excerpt} date={data.date} cover={data.cover} />
+				))
+			}
 		</div>
 	</main>
-	<Footer contactName={settings.contactName} kvk={settings.kvk} socials={settings.footerSocials} logoUrl={settings.logoUrl} />
+	<Footer contactName={settings.contactName} kvk={settings.kvk} links={settings.footerLinks} />
 </Layout>
 
 <style>
-	.blog-index {
-		padding: clamp(140px, 14vw, 180px) clamp(24px, 4vw, 60px) clamp(60px, 7vw, 110px);
+	h1 {
+		padding: calc(var(--header) + clamp(36px, 5vw, 90px)) var(--edge) clamp(36px, 4vw, 70px);
 	}
 
-	.blog-index h1 {
-		margin: 0 0 44px;
-	}
-
-	.blog-index-grid {
+	.blog-grid {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 24px;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		column-gap: clamp(28px, 4.4vw, 76px);
+		padding: 0 var(--edge) var(--section);
 	}
 
-	@media (max-width: 900px) {
-		.blog-index-grid {
-			grid-template-columns: 1fr;
+	@media (max-width: 820px) {
+		.blog-grid {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

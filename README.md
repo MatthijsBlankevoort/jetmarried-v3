@@ -9,11 +9,11 @@ Website for Jetmarried (Mariëtte Boot, trouwambtenaar op Texel), built with [As
 ├── content/           # CMS content (edited via Tina): settings, home, blog posts
 ├── public/             # Static assets
 ├── src/
-│   ├── components/     # Section components (Header, Hero, Ceremonies, ...)
+│   ├── components/     # Section components (Header, Hero, Intro, Services, ...)
 │   ├── content.config.ts  # Astro content-collection schemas, mirroring tina/config.ts
 │   ├── layouts/
 │   ├── pages/           # Routes: / and /blog/*
-│   └── scripts/         # GSAP/ScrollTrigger site interactions
+│   └── scripts/         # The WebGL opening of the homepage
 ├── tina/config.ts      # Tina CMS schema
 └── package.json
 ```

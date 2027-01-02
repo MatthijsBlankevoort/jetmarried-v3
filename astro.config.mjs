@@ -10,9 +10,9 @@ export default defineConfig({
 	integrations: [mdx()],
 	i18n: {
 		defaultLocale: 'nl',
-		locales: ['nl', 'en', 'de'],
+		locales: ['nl', 'de'],
 		routing: {
-			// Dutch stays on `/`, the other languages get a `/en/` or `/de/` prefix.
+			// Dutch stays on `/`, German gets a `/de/` prefix.
 			prefixDefaultLocale: false,
 		},
 	},

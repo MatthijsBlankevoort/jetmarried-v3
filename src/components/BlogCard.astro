@@ -1,5 +1,4 @@
 ---
-import Photo from './Photo.astro';
 import { formatDate, localePath, toLocale } from '../i18n/ui';
 
 interface Props {
@@ -7,85 +6,75 @@ interface Props {
 	title: string;
 	excerpt: string;
 	date: Date;
-	cover?: string | null;
-	coverLabel: string;
+	cover?: string;
+	/** Heading level: h3 under a section title. */
+	heading?: 'h2' | 'h3';
 }
 
-const { slug, title, excerpt, date, cover, coverLabel } = Astro.props;
-
+const { slug, title, excerpt, date, cover, heading: Heading = 'h2' } = Astro.props;
 const locale = toLocale(Astro.currentLocale);
-const dateLabel = formatDate(date, locale);
 ---
 
-<a href={localePath(locale, `/blog/${slug}/`)} class="blog-card">
-	<Photo src={cover} alt={title} label={coverLabel} class="blog-photo" />
-	<div class="blog-date">{dateLabel}</div>
-	<h4 class="blog-title">{title}</h4>
-	<p class="blog-excerpt">{excerpt}</p>
-</a>
+{/* Four rows, shared with the neighbours through the grid they stand in. */}
+<article>
+	{cover ? <div class="arch"><div><img src={cover} alt="" loading="lazy" /></div></div> : <span />}
+	<p class="date"><time datetime={date.toISOString()}>{formatDate(date, locale)}</time></p>
+	<Heading class="title-sm"><a href={localePath(locale, `/blog/${slug}/`)}>{title}</a></Heading>
+	<p>{excerpt}</p>
+</article>
 
 <style>
-	.blog-card {
-		display: flex;
-		flex-direction: column;
-		height: 100%;
-		border-radius: 30px;
-		background: var(--color-panel-2);
-		border: 1px solid var(--color-border);
-		padding: 20px 20px 28px;
-		transition: border-color 0.35s ease, transform 0.35s ease;
+	article {
+		position: relative;
+		display: grid;
+		grid-row: span 4;
+		grid-template-rows: subgrid;
+		margin-bottom: clamp(48px, 5vw, 88px);
 	}
 
-	.blog-card:hover {
-		border-color: var(--color-border-strong);
-		transform: translateY(-6px);
+	.arch {
+		--gap: 10px;
+		margin: 10px 10px 14px;
+		aspect-ratio: 3 / 4;
 	}
 
-	.blog-card :global(.blog-photo) {
-		aspect-ratio: 3 / 2;
-		border-radius: 20px;
-		padding: 14px;
-		margin-bottom: 20px;
+	img {
+		transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	.blog-card :global(.blog-photo img) {
-		transition: transform 0.5s ease;
+	/* The photo comes closer inside its arch; the arch itself stays still. */
+	article:is(:hover, :focus-within) img {
+		transform: scale(1.07);
 	}
 
-	.blog-card:hover :global(.blog-photo img) {
-		transform: scale(1.06);
+	@media (prefers-reduced-motion: reduce) {
+		article:is(:hover, :focus-within) img {
+			transform: none;
+		}
 	}
 
-	.blog-title {
-		transition: color 0.3s ease;
+	.date {
+		color: var(--color-muted);
+		font-size: 17px;
 	}
 
-	.blog-card:hover .blog-title {
-		color: var(--color-gold);
+	.title-sm {
+		margin: 10px 0 12px;
 	}
 
-	.blog-date {
-		font-size: 11.5px;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		color: var(--color-gold);
-		margin: 0 4px 10px;
+	a {
+		text-decoration-color: transparent;
+		transition: text-decoration-color 0.3s;
 	}
 
-	.blog-title {
-		margin: 0 4px 10px;
-		font-family: var(--font-display);
-		font-weight: 400;
-		font-size: 27px;
-		line-height: 1.15;
+	/* The photo is part of the link. */
+	a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
 	}
 
-	.blog-excerpt {
-		margin: 0 4px;
-		flex: 1;
-		font-size: 15px;
-		line-height: 1.75;
-		font-weight: 300;
-		color: var(--color-text-muted);
+	a:hover {
+		text-decoration-color: currentColor;
 	}
 </style>

@@ -38,169 +38,283 @@ const alternates = locales.map((l) => ({
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
-			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap"
+			href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Hanken+Grotesk:wght@400;500&display=swap"
 			rel="stylesheet"
 		/>
 	</head>
 	<body>
 		<slot />
-		<script src="../scripts/site-animations.js"></script>
 	</body>
 </html>
 
 <style is:global>
+	/* Hallmark · redesign: full · theme: brand (champagne, Tenor Sans, the veil) · idea: "the page is one length of veil: photos dissolve into it, words stand on it" · copy: verbatim · one scroll pattern: the ceremonies */
 	:root {
-		--color-bg: #faf5ec;
-		--color-text: #2c2a26;
-		--color-text-muted: #5a554d;
-		--color-text-mutedest: #8a8378;
-		--color-gold: #9c7a55;
-		--color-gold-light: #c6b99f;
-		--color-gold-pale: #f0dcc2;
-		--color-panel: #f7f2e7;
-		--color-panel-2: #faf8f4;
-		--color-border: #e2dacb;
-		--color-border-strong: #ddd0b6;
-		--color-border-soft: #ddd4c3;
-		--color-dark: #2c2a26;
-		--color-dark-text: #f4efe4;
-		--color-dark-accent: #c0a077;
-		--placeholder-a: #e9e2d5;
-		--placeholder-b: #e0d8c8;
-		--placeholder-text: #8a8378;
+		/* Must equal GROUND in src/scripts/veil.ts: the fabric turns into this colour. */
+		--color-champagne: #f7efe2;
+		--color-champagne-veil: rgb(247 239 226 / 97%);
+		--color-champagne-deep: #ead9bb;
+		--color-ink: #1d1812;
+		--color-muted: #5c5142;
+		--color-line: rgb(29 24 18 / 22%);
+		/* From the logo. A fill under dark text or a small mark, never a text colour. */
+		--color-gold: #cba35c;
+		/* The same gold, dark enough to show where a form field is. */
+		--color-gold-deep: #957030;
+		/* On the opening photo only. */
+		--color-on-photo: #fffdf9;
+		--color-photo-shade: rgb(24 17 8 / 50%);
 
-		--font-display: 'Cormorant Garamond', 'Jost', sans-serif;
-		--font-body: 'Jost', system-ui, sans-serif;
+		--font-display: 'Tenor Sans', Optima, sans-serif;
+		--font-body: 'Hanken Grotesk', system-ui, sans-serif;
+		--text-statement: clamp(42px, 6vw, 104px);
+		--text-section: clamp(36px, 4.4vw, 76px);
+		--text-title: clamp(25px, 2.1vw, 36px);
+		--text-letter: clamp(23px, 2vw, 34px);
+
+		--gutter: max(3.4vw, 20px);
+		/* Below the opening: the same line as --gutter, until the page stops growing at 1680px. */
+		--edge: max(var(--gutter), (100vw - 1680px) / 2);
+		--section: clamp(88px, 10vw, 176px);
+		--section-wide: clamp(104px, 14vw, 240px);
+		--header: 92px;
 	}
 
-	* {
+	*,
+	*::before,
+	*::after {
 		box-sizing: border-box;
+		min-width: 0;
 	}
 
 	html {
-		scroll-behavior: smooth;
+		overflow-x: clip;
+		scroll-padding-top: 40px;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		html {
+			scroll-behavior: smooth;
+		}
 	}
 
 	body {
 		margin: 0;
-		background: var(--color-bg);
-		color: var(--color-text);
-		font-family: var(--font-body);
+		background: var(--color-champagne);
+		color: var(--color-ink);
+		font: 18px/1.6 var(--font-body);
 		overflow-x: clip;
-		position: relative;
-	}
-
-	/* Caps content width on very large (XXL) screens so sections don't stretch edge-to-edge */
-	main {
-		max-width: 1600px;
-		margin-inline: auto;
+		-webkit-font-smoothing: antialiased;
 	}
 
 	h1,
 	h2,
 	h3,
-	h4,
-	h5,
-	h6,
-	p,
-	span,
-	div,
-	a,
-	em,
-	strong,
-	li,
-	input,
-	textarea,
-	button,
-	label {
-		font-family: inherit;
+	p {
+		margin: 0;
 	}
 
-	em,
-	i {
-		font-style: italic;
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-display);
+		font-weight: 400;
+		line-height: 1.06;
+		letter-spacing: -0.03em;
+		text-wrap: balance;
+		overflow-wrap: break-word;
+	}
+
+	p {
+		text-wrap: pretty;
+	}
+
+	img {
+		display: block;
+		max-width: 100%;
 	}
 
 	a {
 		color: inherit;
-		text-decoration: none;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.22em;
+	}
+
+	:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: 4px;
+	}
+
+	/* Their own text colour is the colour of the page. */
+	.btn:focus-visible {
+		outline-color: var(--color-ink);
 	}
 
 	::selection {
-		background: var(--color-gold-pale);
+		background: var(--color-gold);
+		color: var(--color-ink);
 	}
 
-	@keyframes jm-float {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-		50% {
-			transform: translateY(-9px);
-		}
-	}
-
-	/* Shared section heading styles reused across every section */
-	.eyebrow {
-		font-size: 12px;
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
-		color: var(--color-gold);
-		margin-bottom: 22px;
-	}
-
-	.section-title {
-		margin: 0;
-		font-family: var(--font-display);
-		font-weight: 300;
-		font-size: clamp(36px, 4.2vw, 56px);
-		line-height: 1.04;
-	}
-
-	/* Shared button styles reused across every section */
-	.btn {
-		display: inline-block;
-		border-radius: 100px;
-		font-size: 15px;
-		transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-	}
-
-	.btn-bordered {
-		padding: 15px 28px;
-		border: 1px solid var(--color-border-soft);
-		font-size: 14.5px;
-	}
-
-	.btn-bordered:hover {
-		background: var(--color-text);
-		color: var(--color-bg);
-		border-color: var(--color-text);
-	}
-
-	/* Shared placeholder "FOTO" block used across sections until a real image is set */
-	.photo-placeholder {
+	/* Above the fixed fabric canvas of the homepage. */
+	main > section:not([data-opening]),
+	footer {
 		position: relative;
-		background-color: var(--placeholder-a);
-		background-image: repeating-linear-gradient(135deg, var(--placeholder-a) 0 9px, var(--placeholder-b) 9px 18px);
-		display: flex;
-		align-items: flex-end;
-		overflow: hidden;
+		z-index: 2;
 	}
 
-	/* Positioned absolutely so the padding/flex layout used to place the label
-	   text doesn't inset the real photo once one is set. */
-	.photo-placeholder img {
+	.section {
+		padding: var(--section) var(--gutter);
+	}
+
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: clamp(28px, 6vw, 110px);
+	}
+
+	/* The arch: one photo behind a round top, dissolving at the foot, with the gold line of the logo around it. */
+	.arch {
+		position: relative;
+		--gap: 13px;
+	}
+
+	.arch > div {
 		position: absolute;
 		inset: 0;
+		overflow: clip;
+		border-radius: 50vw 50vw 0 0;
+		mask-image: linear-gradient(var(--color-ink) 66%, transparent 98%);
+	}
+
+	.arch img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		display: block;
 	}
 
-	.photo-placeholder__label {
-		font: 400 11px/1.4 'Jost', sans-serif;
-		color: var(--placeholder-text);
-		letter-spacing: 0.06em;
+	.arch::after {
+		content: '';
+		position: absolute;
+		inset: calc(var(--gap) * -1) calc(var(--gap) * -1) 0;
+		border: 1.5px solid var(--color-gold);
+		border-bottom: 0;
+		border-radius: 50vw 50vw 0 0;
+		mask-image: linear-gradient(var(--color-ink) 40%, transparent 88%);
+		pointer-events: none;
+	}
+
+	.title-lg {
+		font-size: var(--text-statement);
+		line-height: 1.02;
+		letter-spacing: -0.04em;
+	}
+
+	.title-md {
+		font-size: var(--text-section);
+	}
+
+	.title-sm {
+		font-size: var(--text-title);
+		line-height: 1.18;
+		letter-spacing: -0.02em;
+	}
+
+	/* Running text: spacing between paragraphs and a readable line length. */
+	.prose > p {
+		max-width: 60ch;
+	}
+
+	.prose > * + p {
+		margin-top: 1em;
+	}
+
+	.prose > .lead {
+		font-size: 21px;
+		line-height: 1.45;
+	}
+
+	.prose > .note {
+		color: var(--color-muted);
+		font-size: 16px;
+		line-height: 1.55;
+	}
+
+	/* Text links in navigation and lists: the underline draws itself in. */
+	.link {
+		background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 1px no-repeat;
+		padding: 10px 0;
+		text-decoration: none;
+		transition: background-size 0.4s;
+	}
+
+	.link:hover,
+	.link[aria-current] {
+		background-size: 100% 1px;
+	}
+
+	.btn {
+		position: relative;
+		isolation: isolate;
+		display: inline-block;
+		overflow: hidden;
+		padding: 16px 28px;
+		border: 0;
+		background: var(--color-ink);
+		color: var(--color-champagne);
+		font: inherit;
+		line-height: 1.2;
+		text-decoration: none;
+		cursor: pointer;
+		transition: color 0.4s;
+	}
+
+	.btn::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		background: var(--color-gold);
+		transform: translateY(101%);
+		transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+	}
+
+	.btn:hover {
+		color: var(--color-ink);
+	}
+
+	.btn:hover::before {
+		transform: none;
+	}
+
+	.btn:active {
+		transform: translateY(1px);
+	}
+
+	.prose > .btn {
+		margin-top: 26px;
+	}
+
+	@media (max-width: 900px) {
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	@media (max-width: 640px) {
+		:root {
+			--header: 84px;
+		}
+
+		body {
+			font-size: 17px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			transition-duration: 0.01s !important;
+		}
 	}
 </style>
